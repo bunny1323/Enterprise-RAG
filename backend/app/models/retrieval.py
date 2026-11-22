@@ -11,6 +11,7 @@ class SearchResult(BaseModel):
     score: float = 0.0
     content: str
     page_number: int = 0
+    printed_page_number: str | int | None = None
     document_id: str = ""
     chunk_type: str = "TEXT"
 

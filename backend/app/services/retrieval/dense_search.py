@@ -54,6 +54,7 @@ class DenseSearchService:
                     score=float(r.get("score", 0.0)),
                     content=r.get("content", ""),
                     page_number=int(r.get("page_number", 0)),
+                    printed_page_number=r.get("printed_page_number") or r.get("manual_page_number") or None,
                     document_id=r.get("document_id", ""),
                     chunk_type=r.get("chunk_type", "TEXT"),
                     parent_id=r.get("parent_id") or None,

@@ -87,9 +87,18 @@ class OPAClient:
                     allowed=False,
                     denied_reason="opa_disabled_protected_operation",
                 )
+            if unauthenticated_public_mode:
+                permitted = ["PUBLIC"]
+            elif claims.get("is_admin") and ctx.access_level == "RESTRICTED":
+                permitted = ["PUBLIC", "INTERNAL", "RESTRICTED"]
+            elif ctx.access_level in ("INTERNAL", "RESTRICTED"):
+                permitted = ["PUBLIC", "INTERNAL"]
+            else:
+                permitted = ["PUBLIC"]
+
             return PolicyDecision(
                 allowed=True,
-                permitted_access_levels=["PUBLIC"],
+                permitted_access_levels=permitted,
                 permitted_tenants=[ctx.tenant_id],
             )
 

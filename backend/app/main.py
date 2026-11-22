@@ -4,6 +4,10 @@ Startup: initialize all infrastructure clients, start background queue worker.
 Shutdown: gracefully close all connections.
 """
 import asyncio
+import sys
+
+if sys.platform == "win32":
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
 
@@ -206,6 +210,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # after any long ingestion run.
     _checkpointer_pool = None
     try:
+        if sys.platform == "win32":
+            raise RuntimeError("Windows local dev uses MemorySaver for checkpointer due to ProactorEventLoop")
         from psycopg_pool import AsyncConnectionPool
         from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 

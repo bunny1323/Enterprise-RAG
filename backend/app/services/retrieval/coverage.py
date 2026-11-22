@@ -376,7 +376,75 @@ class EvidenceCoverageService:
                 reason="No evidence retrieved to answer query.",
             )
 
-        # For general queries with retrieved evidence, allow grounded generation
+        # General/everyday intents can legitimately omit named entities, but named
+        # technical entities must have matching evidence. This prevents unrelated
+        # retrieval hits from making an unsupported question answerable.
+        if norm.extracted_entities:
+            found_entities = [
+                entity
+                for entity in norm.extracted_entities
+                if _check_entity_presence(entity)
+            ]
+            missing_entities = [
+                entity
+                for entity in norm.extracted_entities
+                if not _check_entity_presence(entity)
+            ]
+            if found_entities:
+                coverage_status = "COMPLETE" if not missing_entities else "PARTIAL"
+                return EvidenceCoverageResult(
+                    coverage_status=coverage_status,
+                    answerable=True,
+                    entities_required=norm.extracted_entities,
+                    entities_found=found_entities,
+                    relationship_supported=not missing_entities,
+                    connecting_evidence_found=bool(found_entities),
+                    inferred_only=bool(missing_entities),
+                    reason=(
+                        "Retrieved evidence matches the query entities."
+                        if not missing_entities
+                        else "Partial evidence: some queried entities or details are missing."
+                    ),
+                )
+
+            # Query token fallback: if named entity extraction was noisy or over-specific,
+            # verify whether significant words from the query appear in the retrieved evidence.
+            fluff = {
+                "the", "a", "an", "described", "in", "manual", "system",
+                "relevant", "operating", "principles", "section", "for",
+                "of", "and", "or", "to", "how", "what", "which", "with",
+                "does", "explain", "about", "state", "between",
+            }
+            evidence_text = " ".join(
+                f"{e.content} {e.file_name or ''} {e.section_title or ''} {e.section or ''}"
+                for e in evidence
+            ).lower()
+            evidence_tokens = set(re.findall(r"\w+", evidence_text))
+            query_tokens = [w for w in re.findall(r"\w+", norm.clean_query.lower()) if len(w) > 3 and w not in fluff]
+            q_matches = sum(1 for w in query_tokens if w in evidence_tokens)
+            if query_tokens and q_matches >= max(2, len(query_tokens) // 3):
+                return EvidenceCoverageResult(
+                    coverage_status="PARTIAL",
+                    answerable=True,
+                    entities_required=norm.extracted_entities,
+                    entities_found=[w for w in query_tokens if w in evidence_tokens],
+                    relationship_supported=False,
+                    connecting_evidence_found=True,
+                    inferred_only=True,
+                    reason="Retrieved evidence contains key terms from query despite entity mismatch.",
+                )
+
+            return EvidenceCoverageResult(
+                coverage_status="INSUFFICIENT",
+                answerable=False,
+                entities_required=norm.extracted_entities,
+                entities_found=[],
+                relationship_supported=False,
+                connecting_evidence_found=False,
+                reason="Retrieved evidence does not match the query entities.",
+            )
+
+        # For entity-free general queries with retrieved evidence, allow grounded generation.
         return EvidenceCoverageResult(
             coverage_status="COMPLETE",
             answerable=True,

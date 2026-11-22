@@ -588,8 +588,8 @@ class OpenAICompatibleProvider(LLMProvider):
         "safety",
         "classifier",
     ]
-    MAX_RATE_LIMIT_RETRIES = 1
-    MAX_RATE_LIMIT_DELAY_SECONDS = 5.0
+    MAX_RATE_LIMIT_RETRIES = 3
+    MAX_RATE_LIMIT_DELAY_SECONDS = 15.0
 
     async def get_available_models(self) -> list[str]:
         """Fetch list of valid chat model IDs available on this API key."""

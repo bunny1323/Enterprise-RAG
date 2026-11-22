@@ -45,11 +45,22 @@ class CitationService:
                 or (f"Document_{item.document_id[:8]}" if item.document_id else "Unknown Document")
             )
 
+            # Printed page resolution: check item.printed_page_number or metadata
+            printed_page = item.printed_page_number
+            if not printed_page and isinstance(item.metadata, dict):
+                printed_page = (
+                    item.metadata.get("printed_page_number")
+                    or item.metadata.get("manual_page_number")
+                    or item.metadata.get("printed_page")
+                )
+
             citations.append(
                 Citation(
                     document_id=item.document_id,
                     file_name=file_name,
                     page_number=item.page_number,
+                    printed_page_number=printed_page,
+                    pdf_page_number=item.page_number,
                     section=sec_name,
                     chunk_id=item.chunk_id,
                     snippet=snippet,
@@ -64,6 +75,8 @@ class CitationService:
                         document_id=item.document_id,
                         file_name=file_name,
                         page_number=item.page_number,
+                        printed_page_number=printed_page,
+                        pdf_page_number=item.page_number,
                     )
                 )
 

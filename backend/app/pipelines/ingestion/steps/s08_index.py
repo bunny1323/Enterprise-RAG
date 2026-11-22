@@ -168,14 +168,18 @@ async def step(state: IngestionState, services: dict[str, Any]) -> IngestionStat
             progress_percent = $2,
             page_count       = $3,
             completed_at     = $4,
-            error_message    = $5
-        WHERE id = $6
+            error_message    = $5,
+            embedding_model  = $6,
+            embedding_model_version = $7
+        WHERE id = $8
         """,
         final_doc_status.value,
         progress,
         state.page_count or 0,
         completed_at,
         last_err if last_err else None,
+        state.embedding_model,
+        state.embedding_model_version,
         state.document_id,
     )
 

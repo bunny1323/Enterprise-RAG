@@ -1,0 +1,1297 @@
+$kind: http-example
+name: Chat Query
+request:
+  url: "{{base_url}}/api/v1/chat"
+  method: POST
+  headers:
+    X-Tenant-ID: "{{tenant_id}}"
+    X-Assistant-ID: "{{assistant_id}}"
+    X-Knowledge-Base-ID: "{{knowledge_base_id}}"
+  body:
+    type: json
+    content: |-
+      {
+        "query":"What does the manual state about travel selecting pressure 1-speed?",
+        "top_k": 5,
+        "retrieval_profile": "default"
+      }
+response:
+  statusCode: 200
+  statusText: OK
+  headers:
+    date: Sat, 21 Nov 2026 08:57:14 GMT
+    server: uvicorn
+    content-length: "43254"
+    content-type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "answer": "According to the maintenance standard manual for the R215L, the standard travel speed selecting pressure for 1 Speed is 0 kgf/cm². The maximum allowable value is not specified (indicated by a dash). This measurement is taken with the travel mode switch set to 1 speed and the mode selector in H mode, while keeping the hydraulic oil temperature at 50 ± 5 °C.",
+        "intent": "SPECIFICATION",
+        "intent_confidence": 0.85,
+        "citations": [
+          {
+            "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+            "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+            "page_number": 18,
+            "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+            "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p18::s20",
+            "snippet": "7-17\nPreparation\nStop the engine. Remove the top cover of the hydraulic tank oil supply port with a wrench. Push the pressure release button to bleed ..."
+          },
+          {
+            "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+            "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+            "page_number": 21,
+            "section": "MECHATRONICS SYSTEM",
+            "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p21::s48",
+            "snippet": "2. HOW TO SWITCH THE VERSION(1.x ↔ 2.x) ON THE CLUSTER\nYou can switch the EPPR valve pressure set by selecting the version(1.x ↔ 2.x).\nStep 1. T urn t..."
+          },
+          {
+            "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+            "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+            "page_number": 6,
+            "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+            "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p6::s8",
+            "snippet": "7-5\nTRAVEL SPEED\nMeasure the time required for the excavator to travel a 20 m  test track.\nPreparation\nAdjust the tension of both tracks to be equal. ..."
+          },
+          {
+            "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+            "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+            "page_number": 25,
+            "section": "MECHATRONICS SYSTEM",
+            "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p25::s63",
+            "snippet": "During start key ON the engine oil pressure lamp and battery charging lamp go on, but it is not abnormal. ※\nWhen engine coolant temperature below 30 。..."
+          },
+          {
+            "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+            "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+            "page_number": 7,
+            "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+            "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p7::s9",
+            "snippet": "7-6\nTRACK REVOLUTION SPEED\nMeasure the track revolution cycle time with the track raised off ground.\nPreparation\nAdjust the tension of both side track..."
+          }
+        ],
+        "confidence": "HIGH",
+        "confidence_score": 1.395,
+        "evidence": [
+          {
+            "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p18::s20",
+            "content": "7-17\nPreparation\nStop the engine. Remove the top cover of the hydraulic tank oil supply port with a wrench. Push the pressure release button to bleed air. To measure the speed selecting pressure: Install a connector and pressure gauge assembly to turning joint P port as shown. Start the engine and check for on leakage from the adapter. Keep the hydraulic oil temperature at  50 ± 5 。 C.\nMeasurement\nSelect the following switch positions. Travel mode switch : 1 speed\n2 speed Mode selector : H mode Measure the travel speed selecting pressure in the Hi or Lo mode. Lower the bucket to the ground to raise the track off the ground.   Operate the travel lever at full stroke and measure the fast speed pressure. Repeat steps  ② and  ③ three times and calculate the average values.\nEvaluation\nFOR TRAVEL SPEED SELECTING PRESSURE:\n(1)\n① ②\n③\n④\n⑤\n⑥\n(2)\n①\n· ②\n③\n④\nThe average measured pressure should be within the following specifications.\nUnit :  kgf / cm 2\n14)\n(3)\nModel\nR21 5L\nTravel speed mode\n1 Speed\n2 Speed\nStandard\n0\n35 ± 5\nMaximum allowable\n-\n-\nRemarks\n21077MS13",
+            "page_number": 18,
+            "score": 1.395162582397461
+          },
+          {
+            "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p21::s48",
+            "content": "2. HOW TO SWITCH THE VERSION(1.x ↔ 2.x) ON THE CLUSTER\nYou can switch the EPPR valve pressure set by selecting the version(1.x ↔ 2.x).\nStep 1. T urn the key switch ON.\nStep 2. Press the SELECT switch 3 times.\nStep 3. While 7 segment on the cluster shows the version of the CPU controller program, for example 21C1.4 press the buzzer stop switch(       ) + travel speed control switch(             )  at the same time for 2 seconds.\nThe display changes to 21C2.4, and it indicates that version 2.4(Option) is selected.\n※ If you want to get back to ver:1.x, go to step 1~3.",
+            "page_number": 21,
+            "score": -0.8792627453804016
+          },
+          {
+            "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p6::s8",
+            "content": "7-5\nTRAVEL SPEED\nMeasure the time required for the excavator to travel a 20 m  test track.\nPreparation\nAdjust the tension of both tracks to be equal. Prepare a flat and solid test track 20 m  in length, with extra length of 3 to 5 m   on both ends for machine acceleration and deceleration. Hold the bucket 0.3 to 0.5 m   above the ground with the arm and bucket rolled in. Keep the hydraulic oil temperature at  50 ± 5 。 C.\nMeasurement\nMeasure both the low and high speeds of the machine. Before starting either the low or high speed tests, adjust the travel mode switch to the speed to be tested, then select the following switch positions. Mode selector : H mode Start traveling the machine in the acceleration zone with the travel levers at full stroke. Measure the time required to travel 20m. After measuring the forward travel speed, turn the upperstructure 180 。 and measure the reverse travel speed. Repeat steps  ④ and  ⑤ three times in each direction and calculate the average values.\nEvaluation\n0.3~0.5m\n3~5m 20m 3~5m\n3)\n(1)\n(2)\n①\n②\n③\n④\n(3)\n①\n②\n· ③\n④ ⑤\n⑥\nThe average measured time should meet the following specifications. (4)\nUnit : Seconds / 20 m\nModel\nR21 5L\nTravel speed\n1 Speed\n2 Speed\nStandard\n20.6 ± 2.0\n13.8 ± 1.0\nMaximum allowable\n25.7\n17.3\nRemarks\n21077MS04\n21077MS05",
+            "page_number": 6,
+            "score": -3.3655922412872314
+          },
+          {
+            "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p25::s63",
+            "content": "During start key ON the engine oil pressure lamp and battery charging lamp go on, but it is not abnormal. ※\nWhen engine coolant temperature below 30 。 C, the warming up lamp lights up. ※\nIndicating lamp state ③\nWork mode selection : General work a.\nPower mode selection : S mode\nUser mode selection : No LED ON c.\nAuto decel LED : ON\nTravel speed pilot lamp : Low(T urttle)\nb.\nd.\ne.",
+            "page_number": 25,
+            "score": -3.852776050567627
+          },
+          {
+            "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p7::s9",
+            "content": "7-6\nTRACK REVOLUTION SPEED\nMeasure the track revolution cycle time with the track raised off ground.\nPreparation\nAdjust the tension of both side tracks to be equal. On the track to be measured, mark one shoe with chalk. Swing the upperstructure 90 。 and lower the bucket to raise the track off ground. Keep the boom-arm angle between 90 to 110 。 as shown.   Place blocks under machine frame. Keep the hydraulic oil temperature at  50 ± 5 。 C.\nMeasurement\nSelect the following switch positions. Travel mode switch : 1 or 2 speed Mode selector         : H mode Auto decel switch   : OFF Operate the travel control lever of the raised track in full forward and reverse. Rotate 1 turn, then measure time taken for next 3 revolutions. Raise the other side of machine and repeat the procedure. Repeat steps  ③ and  ④ three times and calculate the average values.\nEvaluation\nMark\n90~110\n4)\n(1)\n(2)\n①\n②\n③\n④\n(3)\n① · · · ②\n③\n④\n⑤\nThe revolution cycle time of each track should meet the following specifications.\nModel\nR21 5L\nTravel speed\n1 Speed\n2 Speed\nStandard\n28.0 ± 2.0\n18.0 ± 2.0\nMaximum allowable\n35.0\n22.5\nUnit : Seconds / 3 revolutions\n(4)\n21077MS06",
+            "page_number": 7,
+            "score": -4.34489631652832
+          }
+        ],
+        "sources": [
+          {
+            "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+            "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+            "page_number": 18
+          },
+          {
+            "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+            "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+            "page_number": 21
+          },
+          {
+            "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+            "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+            "page_number": 6
+          },
+          {
+            "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+            "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+            "page_number": 25
+          },
+          {
+            "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+            "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+            "page_number": 7
+          }
+        ],
+        "images": [],
+        "tables": [],
+        "pages": [
+          6,
+          7,
+          18,
+          21,
+          25
+        ],
+        "retrieval_trace": {
+          "intent": "SPECIFICATION",
+          "strategy": "dense+bm25_rrf_rerank_hierarchical",
+          "dense_count": 10,
+          "bm25_count": 10,
+          "graph_count": 0,
+          "fused_count": 21,
+          "final_count": 5,
+          "structural_count": 0,
+          "evidence_coverage": "COMPLETE",
+          "answerable": true,
+          "retrieval_diagnostics": {
+            "trace_id": "tr_4916a433a842",
+            "query": "What does the manual state about travel selecting pressure 1-speed?",
+            "normalized_query": "What does the manual state about travel selecting pressure 1-speed?",
+            "retrieval_query": "What does the manual state about travel selecting pressure 1-speed? 1-speed",
+            "typo_query": "What does the manual starter about travel selecting pressure 1-speed?",
+            "intent": "SPECIFICATION",
+            "subqueries": [],
+            "channels": {
+              "dense": [
+                {
+                  "rank": 1,
+                  "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p18::s20",
+                  "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                  "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                  "page_number": 18,
+                  "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                  "score": 0.7875855565071106,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 2,
+                  "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p18::s20::c0",
+                  "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                  "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                  "page_number": 18,
+                  "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                  "score": 0.7875855565071106,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 3,
+                  "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p7::s13",
+                  "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                  "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                  "page_number": 7,
+                  "section": "MECHATRONICS SYSTEM",
+                  "score": 0.7635306715965271,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 4,
+                  "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p7::s13::c0",
+                  "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                  "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                  "page_number": 7,
+                  "section": "MECHATRONICS SYSTEM",
+                  "score": 0.7635306715965271,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 5,
+                  "chunk_id": "d1ea923e-23b6-4dfe-845c-fcdbbafeb034::p10::s13::c0",
+                  "document_id": "d1ea923e-23b6-4dfe-845c-fcdbbafeb034",
+                  "file_name": "hyundai-r215l-smart-hydraulic-system-manual.pdf",
+                  "page_number": 10,
+                  "section": "Page 10",
+                  "score": 0.7442204356193542,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 6,
+                  "chunk_id": "d1ea923e-23b6-4dfe-845c-fcdbbafeb034::p10::s13",
+                  "document_id": "d1ea923e-23b6-4dfe-845c-fcdbbafeb034",
+                  "file_name": "hyundai-r215l-smart-hydraulic-system-manual.pdf",
+                  "page_number": 10,
+                  "section": "Page 10",
+                  "score": 0.7442204356193542,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 7,
+                  "chunk_id": "69488eaf-547d-4789-8b1a-b5d34994446e::p84::s93::c0",
+                  "document_id": "69488eaf-547d-4789-8b1a-b5d34994446e",
+                  "file_name": "hyundai-r215l-smart-structure-and-function-manual.pdf",
+                  "page_number": 84,
+                  "section": "STRUCTURE AND FUNCTION GROUP  1  PUMP DEVICE",
+                  "score": 0.740684449672699,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 8,
+                  "chunk_id": "69488eaf-547d-4789-8b1a-b5d34994446e::p84::s93",
+                  "document_id": "69488eaf-547d-4789-8b1a-b5d34994446e",
+                  "file_name": "hyundai-r215l-smart-structure-and-function-manual.pdf",
+                  "page_number": 84,
+                  "section": "STRUCTURE AND FUNCTION GROUP  1  PUMP DEVICE",
+                  "score": 0.740684449672699,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 9,
+                  "chunk_id": "5330739f-ef8e-40f4-9544-787741a56bc7::p15::s24::c0",
+                  "document_id": "5330739f-ef8e-40f4-9544-787741a56bc7",
+                  "file_name": "hyundai-r215l-smart-troubleshooting-manual.pdf",
+                  "page_number": 15,
+                  "section": "TROUBLESHOOTING",
+                  "score": 0.7385530471801758,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 10,
+                  "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p30::s84",
+                  "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                  "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                  "page_number": 30,
+                  "section": "MECHATRONICS SYSTEM",
+                  "score": 0.7346192598342896,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                }
+              ],
+              "bm25": [
+                {
+                  "rank": 1,
+                  "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p18::s20",
+                  "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                  "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                  "page_number": 18,
+                  "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                  "score": 9.9199857711792,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 2,
+                  "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p18::s20::c0",
+                  "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                  "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                  "page_number": 18,
+                  "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                  "score": 9.9199857711792,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 3,
+                  "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p7::s9::c1",
+                  "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                  "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                  "page_number": 7,
+                  "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                  "score": 7.193863868713379,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 4,
+                  "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p6::s8::c1",
+                  "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                  "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                  "page_number": 6,
+                  "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                  "score": 6.864745140075684,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 5,
+                  "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p21::s48::c0",
+                  "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                  "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                  "page_number": 21,
+                  "section": "MECHATRONICS SYSTEM",
+                  "score": 6.598760604858398,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 6,
+                  "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p21::s48",
+                  "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                  "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                  "page_number": 21,
+                  "section": "MECHATRONICS SYSTEM",
+                  "score": 6.598760604858398,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 7,
+                  "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p25::s63",
+                  "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                  "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                  "page_number": 25,
+                  "section": "MECHATRONICS SYSTEM",
+                  "score": 6.363689422607422,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 8,
+                  "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p25::s63::c0",
+                  "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                  "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                  "page_number": 25,
+                  "section": "MECHATRONICS SYSTEM",
+                  "score": 6.363689422607422,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 9,
+                  "chunk_id": "5330739f-ef8e-40f4-9544-787741a56bc7::p15::s24::c0",
+                  "document_id": "5330739f-ef8e-40f4-9544-787741a56bc7",
+                  "file_name": "hyundai-r215l-smart-troubleshooting-manual.pdf",
+                  "page_number": 15,
+                  "section": "TROUBLESHOOTING",
+                  "score": 6.075558185577393,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 10,
+                  "chunk_id": "5330739f-ef8e-40f4-9544-787741a56bc7::p15::s24",
+                  "document_id": "5330739f-ef8e-40f4-9544-787741a56bc7",
+                  "file_name": "hyundai-r215l-smart-troubleshooting-manual.pdf",
+                  "page_number": 15,
+                  "section": "TROUBLESHOOTING",
+                  "score": 6.008584976196289,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                }
+              ],
+              "bm25_morph": [
+                {
+                  "rank": 1,
+                  "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p18::s20",
+                  "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                  "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                  "page_number": 18,
+                  "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                  "score": 13.077005386352539,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 2,
+                  "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p18::s20::c0",
+                  "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                  "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                  "page_number": 18,
+                  "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                  "score": 13.077005386352539,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 3,
+                  "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p7::s9::c1",
+                  "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                  "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                  "page_number": 7,
+                  "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                  "score": 12.593759536743164,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 4,
+                  "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p6::s8::c1",
+                  "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                  "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                  "page_number": 6,
+                  "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                  "score": 12.239027976989746,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 5,
+                  "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p6::s8",
+                  "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                  "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                  "page_number": 6,
+                  "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                  "score": 9.886140823364258,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 6,
+                  "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p7::s9",
+                  "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                  "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                  "page_number": 7,
+                  "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                  "score": 9.335809707641602,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 7,
+                  "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p21::s48::c0",
+                  "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                  "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                  "page_number": 21,
+                  "section": "MECHATRONICS SYSTEM",
+                  "score": 8.922358512878418,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 8,
+                  "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p21::s48",
+                  "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                  "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                  "page_number": 21,
+                  "section": "MECHATRONICS SYSTEM",
+                  "score": 8.922358512878418,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 9,
+                  "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p30::s84",
+                  "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                  "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                  "page_number": 30,
+                  "section": "MECHATRONICS SYSTEM",
+                  "score": 8.66028881072998,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 10,
+                  "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p30::s84::c0",
+                  "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                  "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                  "page_number": 30,
+                  "section": "MECHATRONICS SYSTEM",
+                  "score": 8.66028881072998,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                }
+              ],
+              "bm25_typo": [
+                {
+                  "rank": 1,
+                  "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p18::s20",
+                  "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                  "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                  "page_number": 18,
+                  "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                  "score": 9.9199857711792,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 2,
+                  "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p18::s20::c0",
+                  "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                  "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                  "page_number": 18,
+                  "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                  "score": 9.9199857711792,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 3,
+                  "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p7::s9::c1",
+                  "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                  "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                  "page_number": 7,
+                  "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                  "score": 7.193863868713379,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 4,
+                  "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p6::s8::c1",
+                  "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                  "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                  "page_number": 6,
+                  "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                  "score": 6.864745140075684,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 5,
+                  "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p21::s48::c0",
+                  "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                  "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                  "page_number": 21,
+                  "section": "MECHATRONICS SYSTEM",
+                  "score": 6.598760604858398,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 6,
+                  "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p21::s48",
+                  "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                  "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                  "page_number": 21,
+                  "section": "MECHATRONICS SYSTEM",
+                  "score": 6.598760604858398,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 7,
+                  "chunk_id": "5330739f-ef8e-40f4-9544-787741a56bc7::p15::s24::c0",
+                  "document_id": "5330739f-ef8e-40f4-9544-787741a56bc7",
+                  "file_name": "hyundai-r215l-smart-troubleshooting-manual.pdf",
+                  "page_number": 15,
+                  "section": "TROUBLESHOOTING",
+                  "score": 6.075558185577393,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 8,
+                  "chunk_id": "5330739f-ef8e-40f4-9544-787741a56bc7::p15::s24",
+                  "document_id": "5330739f-ef8e-40f4-9544-787741a56bc7",
+                  "file_name": "hyundai-r215l-smart-troubleshooting-manual.pdf",
+                  "page_number": 15,
+                  "section": "TROUBLESHOOTING",
+                  "score": 6.008584976196289,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 9,
+                  "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p6::s8",
+                  "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                  "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                  "page_number": 6,
+                  "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                  "score": 5.871701717376709,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                },
+                {
+                  "rank": 10,
+                  "chunk_id": "5330739f-ef8e-40f4-9544-787741a56bc7::p14::s23",
+                  "document_id": "5330739f-ef8e-40f4-9544-787741a56bc7",
+                  "file_name": "hyundai-r215l-smart-troubleshooting-manual.pdf",
+                  "page_number": 14,
+                  "section": "TROUBLESHOOTING",
+                  "score": 5.528079986572266,
+                  "matched_subqueries": [],
+                  "requirement_scores": {}
+                }
+              ],
+              "graph": [],
+              "structural": []
+            },
+            "fused_candidates": [
+              {
+                "rank": 1,
+                "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p18::s20",
+                "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                "page_number": 18,
+                "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                "score": 0.06557,
+                "matched_subqueries": [],
+                "requirement_scores": {}
+              },
+              {
+                "rank": 2,
+                "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p18::s20::c0",
+                "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                "page_number": 18,
+                "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                "score": 0.06452,
+                "matched_subqueries": [],
+                "requirement_scores": {}
+              },
+              {
+                "rank": 3,
+                "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p7::s9::c1",
+                "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                "page_number": 7,
+                "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                "score": 0.04762,
+                "matched_subqueries": [],
+                "requirement_scores": {}
+              },
+              {
+                "rank": 4,
+                "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p6::s8::c1",
+                "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                "page_number": 6,
+                "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                "score": 0.04688,
+                "matched_subqueries": [],
+                "requirement_scores": {}
+              },
+              {
+                "rank": 5,
+                "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p21::s48::c0",
+                "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                "page_number": 21,
+                "section": "MECHATRONICS SYSTEM",
+                "score": 0.04569,
+                "matched_subqueries": [],
+                "requirement_scores": {}
+              },
+              {
+                "rank": 6,
+                "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p21::s48",
+                "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                "page_number": 21,
+                "section": "MECHATRONICS SYSTEM",
+                "score": 0.04501,
+                "matched_subqueries": [],
+                "requirement_scores": {}
+              },
+              {
+                "rank": 7,
+                "chunk_id": "5330739f-ef8e-40f4-9544-787741a56bc7::p15::s24::c0",
+                "document_id": "5330739f-ef8e-40f4-9544-787741a56bc7",
+                "file_name": "hyundai-r215l-smart-troubleshooting-manual.pdf",
+                "page_number": 15,
+                "section": "TROUBLESHOOTING",
+                "score": 0.04391,
+                "matched_subqueries": [],
+                "requirement_scores": {}
+              },
+              {
+                "rank": 8,
+                "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p6::s8",
+                "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                "page_number": 6,
+                "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                "score": 0.02988,
+                "matched_subqueries": [],
+                "requirement_scores": {}
+              },
+              {
+                "rank": 9,
+                "chunk_id": "5330739f-ef8e-40f4-9544-787741a56bc7::p15::s24",
+                "document_id": "5330739f-ef8e-40f4-9544-787741a56bc7",
+                "file_name": "hyundai-r215l-smart-troubleshooting-manual.pdf",
+                "page_number": 15,
+                "section": "TROUBLESHOOTING",
+                "score": 0.02899,
+                "matched_subqueries": [],
+                "requirement_scores": {}
+              },
+              {
+                "rank": 10,
+                "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p30::s84",
+                "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                "page_number": 30,
+                "section": "MECHATRONICS SYSTEM",
+                "score": 0.02878,
+                "matched_subqueries": [],
+                "requirement_scores": {}
+              },
+              {
+                "rank": 11,
+                "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p7::s13",
+                "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                "page_number": 7,
+                "section": "MECHATRONICS SYSTEM",
+                "score": 0.01587,
+                "matched_subqueries": [],
+                "requirement_scores": {}
+              },
+              {
+                "rank": 12,
+                "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p7::s13::c0",
+                "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                "page_number": 7,
+                "section": "MECHATRONICS SYSTEM",
+                "score": 0.01562,
+                "matched_subqueries": [],
+                "requirement_scores": {}
+              },
+              {
+                "rank": 13,
+                "chunk_id": "d1ea923e-23b6-4dfe-845c-fcdbbafeb034::p10::s13::c0",
+                "document_id": "d1ea923e-23b6-4dfe-845c-fcdbbafeb034",
+                "file_name": "hyundai-r215l-smart-hydraulic-system-manual.pdf",
+                "page_number": 10,
+                "section": "Page 10",
+                "score": 0.01538,
+                "matched_subqueries": [],
+                "requirement_scores": {}
+              },
+              {
+                "rank": 14,
+                "chunk_id": "d1ea923e-23b6-4dfe-845c-fcdbbafeb034::p10::s13",
+                "document_id": "d1ea923e-23b6-4dfe-845c-fcdbbafeb034",
+                "file_name": "hyundai-r215l-smart-hydraulic-system-manual.pdf",
+                "page_number": 10,
+                "section": "Page 10",
+                "score": 0.01515,
+                "matched_subqueries": [],
+                "requirement_scores": {}
+              },
+              {
+                "rank": 15,
+                "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p7::s9",
+                "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                "page_number": 7,
+                "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                "score": 0.01515,
+                "matched_subqueries": [],
+                "requirement_scores": {}
+              },
+              {
+                "rank": 16,
+                "chunk_id": "69488eaf-547d-4789-8b1a-b5d34994446e::p84::s93::c0",
+                "document_id": "69488eaf-547d-4789-8b1a-b5d34994446e",
+                "file_name": "hyundai-r215l-smart-structure-and-function-manual.pdf",
+                "page_number": 84,
+                "section": "STRUCTURE AND FUNCTION GROUP  1  PUMP DEVICE",
+                "score": 0.01493,
+                "matched_subqueries": [],
+                "requirement_scores": {}
+              },
+              {
+                "rank": 17,
+                "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p25::s63",
+                "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                "page_number": 25,
+                "section": "MECHATRONICS SYSTEM",
+                "score": 0.01493,
+                "matched_subqueries": [],
+                "requirement_scores": {}
+              },
+              {
+                "rank": 18,
+                "chunk_id": "69488eaf-547d-4789-8b1a-b5d34994446e::p84::s93",
+                "document_id": "69488eaf-547d-4789-8b1a-b5d34994446e",
+                "file_name": "hyundai-r215l-smart-structure-and-function-manual.pdf",
+                "page_number": 84,
+                "section": "STRUCTURE AND FUNCTION GROUP  1  PUMP DEVICE",
+                "score": 0.01471,
+                "matched_subqueries": [],
+                "requirement_scores": {}
+              },
+              {
+                "rank": 19,
+                "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p25::s63::c0",
+                "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                "page_number": 25,
+                "section": "MECHATRONICS SYSTEM",
+                "score": 0.01471,
+                "matched_subqueries": [],
+                "requirement_scores": {}
+              },
+              {
+                "rank": 20,
+                "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p30::s84::c0",
+                "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                "page_number": 30,
+                "section": "MECHATRONICS SYSTEM",
+                "score": 0.01429,
+                "matched_subqueries": [],
+                "requirement_scores": {}
+              },
+              {
+                "rank": 21,
+                "chunk_id": "5330739f-ef8e-40f4-9544-787741a56bc7::p14::s23",
+                "document_id": "5330739f-ef8e-40f4-9544-787741a56bc7",
+                "file_name": "hyundai-r215l-smart-troubleshooting-manual.pdf",
+                "page_number": 14,
+                "section": "TROUBLESHOOTING",
+                "score": 0.01429,
+                "matched_subqueries": [],
+                "requirement_scores": {}
+              }
+            ],
+            "reranked_candidates": [
+              {
+                "rank": 1,
+                "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p18::s20",
+                "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                "page_number": 18,
+                "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                "score": 1.395162582397461,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": 1.395162582397461
+                }
+              },
+              {
+                "rank": 2,
+                "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p18::s20::c0",
+                "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                "page_number": 18,
+                "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                "score": 1.395162582397461,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": 1.395162582397461
+                }
+              },
+              {
+                "rank": 3,
+                "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p21::s48::c0",
+                "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                "page_number": 21,
+                "section": "MECHATRONICS SYSTEM",
+                "score": -0.8792627453804016,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -0.8792627453804016
+                }
+              },
+              {
+                "rank": 4,
+                "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p21::s48",
+                "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                "page_number": 21,
+                "section": "MECHATRONICS SYSTEM",
+                "score": -0.8792627453804016,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -0.8792627453804016
+                }
+              },
+              {
+                "rank": 5,
+                "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p6::s8",
+                "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                "page_number": 6,
+                "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                "score": -3.3655922412872314,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -3.3655922412872314
+                }
+              },
+              {
+                "rank": 6,
+                "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p25::s63",
+                "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                "page_number": 25,
+                "section": "MECHATRONICS SYSTEM",
+                "score": -3.852776050567627,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -3.852776050567627
+                }
+              },
+              {
+                "rank": 7,
+                "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p25::s63::c0",
+                "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                "page_number": 25,
+                "section": "MECHATRONICS SYSTEM",
+                "score": -3.852776050567627,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -3.852776050567627
+                }
+              },
+              {
+                "rank": 8,
+                "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p7::s9::c1",
+                "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                "page_number": 7,
+                "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                "score": -4.34489631652832,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -4.34489631652832
+                }
+              },
+              {
+                "rank": 9,
+                "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p30::s84",
+                "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                "page_number": 30,
+                "section": "MECHATRONICS SYSTEM",
+                "score": -5.512516975402832,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -5.512516975402832
+                }
+              },
+              {
+                "rank": 10,
+                "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p30::s84::c0",
+                "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                "page_number": 30,
+                "section": "MECHATRONICS SYSTEM",
+                "score": -5.512516975402832,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -5.512516975402832
+                }
+              },
+              {
+                "rank": 11,
+                "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p6::s8::c1",
+                "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                "page_number": 6,
+                "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                "score": -5.534287452697754,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -5.534287452697754
+                }
+              },
+              {
+                "rank": 12,
+                "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p7::s13",
+                "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                "page_number": 7,
+                "section": "MECHATRONICS SYSTEM",
+                "score": -6.303836345672607,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -6.303836345672607
+                }
+              },
+              {
+                "rank": 13,
+                "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p7::s13::c0",
+                "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                "page_number": 7,
+                "section": "MECHATRONICS SYSTEM",
+                "score": -6.303836345672607,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -6.303836345672607
+                }
+              },
+              {
+                "rank": 14,
+                "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p7::s9",
+                "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                "page_number": 7,
+                "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                "score": -6.850802421569824,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -6.850802421569824
+                }
+              },
+              {
+                "rank": 15,
+                "chunk_id": "5330739f-ef8e-40f4-9544-787741a56bc7::p15::s24::c0",
+                "document_id": "5330739f-ef8e-40f4-9544-787741a56bc7",
+                "file_name": "hyundai-r215l-smart-troubleshooting-manual.pdf",
+                "page_number": 15,
+                "section": "TROUBLESHOOTING",
+                "score": -7.793346405029297,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -7.793346405029297
+                }
+              },
+              {
+                "rank": 16,
+                "chunk_id": "5330739f-ef8e-40f4-9544-787741a56bc7::p15::s24",
+                "document_id": "5330739f-ef8e-40f4-9544-787741a56bc7",
+                "file_name": "hyundai-r215l-smart-troubleshooting-manual.pdf",
+                "page_number": 15,
+                "section": "TROUBLESHOOTING",
+                "score": -8.04228401184082,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -8.04228401184082
+                }
+              },
+              {
+                "rank": 17,
+                "chunk_id": "d1ea923e-23b6-4dfe-845c-fcdbbafeb034::p10::s13::c0",
+                "document_id": "d1ea923e-23b6-4dfe-845c-fcdbbafeb034",
+                "file_name": "hyundai-r215l-smart-hydraulic-system-manual.pdf",
+                "page_number": 10,
+                "section": "Page 10",
+                "score": -8.106929779052734,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -8.106929779052734
+                }
+              },
+              {
+                "rank": 18,
+                "chunk_id": "d1ea923e-23b6-4dfe-845c-fcdbbafeb034::p10::s13",
+                "document_id": "d1ea923e-23b6-4dfe-845c-fcdbbafeb034",
+                "file_name": "hyundai-r215l-smart-hydraulic-system-manual.pdf",
+                "page_number": 10,
+                "section": "Page 10",
+                "score": -8.106929779052734,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -8.106929779052734
+                }
+              },
+              {
+                "rank": 19,
+                "chunk_id": "69488eaf-547d-4789-8b1a-b5d34994446e::p84::s93::c0",
+                "document_id": "69488eaf-547d-4789-8b1a-b5d34994446e",
+                "file_name": "hyundai-r215l-smart-structure-and-function-manual.pdf",
+                "page_number": 84,
+                "section": "STRUCTURE AND FUNCTION GROUP  1  PUMP DEVICE",
+                "score": -8.24874496459961,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -8.24874496459961
+                }
+              },
+              {
+                "rank": 20,
+                "chunk_id": "69488eaf-547d-4789-8b1a-b5d34994446e::p84::s93",
+                "document_id": "69488eaf-547d-4789-8b1a-b5d34994446e",
+                "file_name": "hyundai-r215l-smart-structure-and-function-manual.pdf",
+                "page_number": 84,
+                "section": "STRUCTURE AND FUNCTION GROUP  1  PUMP DEVICE",
+                "score": -8.24874496459961,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -8.24874496459961
+                }
+              },
+              {
+                "rank": 21,
+                "chunk_id": "5330739f-ef8e-40f4-9544-787741a56bc7::p14::s23",
+                "document_id": "5330739f-ef8e-40f4-9544-787741a56bc7",
+                "file_name": "hyundai-r215l-smart-troubleshooting-manual.pdf",
+                "page_number": 14,
+                "section": "TROUBLESHOOTING",
+                "score": -11.092607498168945,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -11.092607498168945
+                }
+              }
+            ],
+            "selected_candidates": [
+              {
+                "rank": 1,
+                "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p18::s20",
+                "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                "page_number": 18,
+                "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                "score": 1.395162582397461,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": 1.395162582397461
+                }
+              },
+              {
+                "rank": 2,
+                "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p21::s48::c0",
+                "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                "page_number": 21,
+                "section": "MECHATRONICS SYSTEM",
+                "score": -0.8792627453804016,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -0.8792627453804016
+                }
+              },
+              {
+                "rank": 3,
+                "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p6::s8",
+                "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                "page_number": 6,
+                "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                "score": -3.3655922412872314,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -3.3655922412872314
+                }
+              },
+              {
+                "rank": 4,
+                "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p25::s63",
+                "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                "page_number": 25,
+                "section": "MECHATRONICS SYSTEM",
+                "score": -3.852776050567627,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -3.852776050567627
+                }
+              },
+              {
+                "rank": 5,
+                "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p7::s9::c1",
+                "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                "page_number": 7,
+                "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                "score": -4.34489631652832,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -4.34489631652832
+                }
+              }
+            ],
+            "selected_evidence": [
+              {
+                "rank": 1,
+                "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p18::s20",
+                "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                "page_number": 18,
+                "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                "score": 1.395162582397461,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": 1.395162582397461
+                }
+              },
+              {
+                "rank": 2,
+                "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p21::s48",
+                "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                "page_number": 21,
+                "section": "MECHATRONICS SYSTEM",
+                "score": -0.8792627453804016,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -0.8792627453804016
+                }
+              },
+              {
+                "rank": 3,
+                "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p6::s8",
+                "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                "page_number": 6,
+                "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                "score": -3.3655922412872314,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -3.3655922412872314
+                }
+              },
+              {
+                "rank": 4,
+                "chunk_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29::p25::s63",
+                "document_id": "4e8da5c9-ae95-4e8e-8639-4113a2b40f29",
+                "file_name": "hyundai-r215l-smart-mechatronics-system-manual.pdf",
+                "page_number": 25,
+                "section": "MECHATRONICS SYSTEM",
+                "score": -3.852776050567627,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -3.852776050567627
+                }
+              },
+              {
+                "rank": 5,
+                "chunk_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27::p7::s9",
+                "document_id": "8e3c0a08-0684-45da-ae32-cb9bb1b46d27",
+                "file_name": "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+                "page_number": 7,
+                "section": "MAINTENANCE STANDARD GROUP  1  OPERATIONAL PERFORMANCE TEST",
+                "score": -4.34489631652832,
+                "matched_subqueries": [],
+                "requirement_scores": {
+                  "What does the manual state about travel selecting pressure 1-speed?": -4.34489631652832
+                }
+              }
+            ],
+            "embedding_dimension": 384,
+            "permitted_access_levels": [
+              "PUBLIC",
+              "INTERNAL"
+            ],
+            "scope": {
+              "tenant_id": "default",
+              "knowledge_base_id": "default"
+            },
+            "selected_sources": [
+              "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+              "hyundai-r215l-smart-mechatronics-system-manual.pdf"
+            ],
+            "degraded_channels": []
+          },
+          "entities_required": [],
+          "entities_found": [],
+          "retrieval_strategy": "dense+bm25_rrf_rerank_hierarchical",
+          "evidence_count": 5,
+          "relationship_supported": true,
+          "inferred_only": false,
+          "reason": "Retrieved evidence available for general query.",
+          "context_char_count": 5103,
+          "context_token_estimate": 1172,
+          "context_chunks_count": 5,
+          "context_truncated": false,
+          "max_context_chars": 14000,
+          "max_context_tokens": 3500,
+          "source_manuals": [
+            "hyundai-r215l-smart-maintenance-standard-manual.pdf",
+            "hyundai-r215l-smart-mechatronics-system-manual.pdf"
+          ],
+          "latency_ms": 15928
+        },
+        "verification_status": "SUPPORTED",
+        "trace_id": "tr_4916a433a842",
+        "retrieval_strategy": "dense+bm25_rrf_rerank_hierarchical",
+        "latency_ms": 15928
+      }
+order: 2000

@@ -219,6 +219,33 @@ def test_answerability_gate_empty_evidence():
     assert "No evidence" in result.reason
 
 
+def test_answerability_rejects_irrelevant_evidence_for_named_entity():
+    """Retrieved chunks must match named technical entities for standard questions."""
+    norm = NormalizedQuery(
+        raw_query="What is the torque specification for the M42 mounting bolt?",
+        clean_query="What is the torque specification for the M42 mounting bolt?",
+        retrieval_query="",
+        typo_query="",
+        intent="SPECIFICATION",
+        extracted_entities=["M42 mounting bolt"],
+    )
+    evidence = [
+        SearchResult(
+            chunk_id="hyd-1",
+            content="The hydraulic main pump supplies pressurized oil to the cylinders.",
+            page_number=12,
+            file_name="hydraulic-system.pdf",
+            score=0.91,
+        )
+    ]
+
+    result = EvidenceCoverageService().evaluate_coverage(norm, evidence)
+
+    assert result.answerable is False
+    assert result.coverage_status == "INSUFFICIENT"
+    assert "does not match" in result.reason
+
+
 def test_citation_service_preserves_multiple_manual_sources():
     """Verify that CitationService preserves file names and page numbers for multiple manuals."""
     evidence = [

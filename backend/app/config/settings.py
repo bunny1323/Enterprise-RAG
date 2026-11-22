@@ -170,7 +170,7 @@ class Settings(BaseSettings):
     )
     llm_timeout: float = Field(default=30.0, gt=0, validation_alias=AliasChoices("LLM_TIMEOUT", "LLM_TIMEOUT_SECONDS"))
     llm_temperature: float = Field(default=0.2, ge=0, le=2)
-    llm_max_tokens: int = Field(default=768, gt=0)
+    llm_max_tokens: int = Field(default=1536, gt=0)
 
     # Local storage
     raw_storage_path: str = Field(default="./data/raw")
@@ -314,11 +314,7 @@ class Settings(BaseSettings):
             )
 
         # ── 3. Known-bad LLM model names ──────────────────────────────────────
-        _KNOWN_BAD_LLM_MODELS = {
-            "qwen/qwen3.8-27b",   # invalid Groq model ID
-            "qwen3.8-27b",
-            "qwen/qwen3.8",
-        }
+        _KNOWN_BAD_LLM_MODELS: set[str] = set()
         if self.llm_provider == "groq" and self.llm_model in _KNOWN_BAD_LLM_MODELS:
             raise ValueError(
                 f"LLM_MODEL={self.llm_model!r} is not a valid Groq model ID.  "

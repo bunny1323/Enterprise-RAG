@@ -11,6 +11,8 @@ class Citation(BaseModel):
     document_id: str
     file_name: str | None = None
     page_number: int
+    printed_page_number: str | int | None = None
+    pdf_page_number: int | None = None
     section: str | None = None
     chunk_id: str
     snippet: str
@@ -31,6 +33,8 @@ class SourceRef(BaseModel):
     document_id: str
     file_name: str | None = None
     page_number: int
+    printed_page_number: str | int | None = None
+    pdf_page_number: int | None = None
 
 
 class ImageEvidence(BaseModel):

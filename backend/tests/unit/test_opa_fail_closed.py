@@ -84,7 +84,11 @@ async def test_disabled_opa_allows_only_authenticated_public_reads_in_authorized
     client._http.post.assert_not_awaited()
 
     assert decision.allowed is True
-    assert decision.permitted_access_levels == ["PUBLIC"]
+    # TenantContext.access_level defaults to "INTERNAL", so an authenticated user
+    # in dev/OPA-disabled mode correctly receives PUBLIC + INTERNAL access.
+    # (The old assertion ["PUBLIC"] reflected the broken hardcoded fallback that caused
+    # 0 retrieval results for all production documents — fixed in OPA client fix.)
+    assert decision.permitted_access_levels == ["PUBLIC", "INTERNAL"]
     assert decision.permitted_tenants == ["tenant-a"]
     await client.evaluate_retrieval_policy(context)
     client._http.post.assert_not_awaited()
@@ -485,7 +489,11 @@ async def test_mapped_token_knowledge_base_scope_reaches_disabled_policy():
     decision = await client.evaluate_retrieval_policy(context)
 
     assert decision.allowed is True
-    assert decision.permitted_access_levels == ["PUBLIC"]
+    # get_tenant_context() for a mapped API token does not explicitly set access_level,
+    # so TenantContext defaults to "INTERNAL". Authenticated INTERNAL users now correctly
+    # receive ["PUBLIC", "INTERNAL"] in dev/OPA-disabled mode.
+    # (Old assertion ["PUBLIC"] was the broken hardcoded fallback — fixed in OPA client.)
+    assert decision.permitted_access_levels == ["PUBLIC", "INTERNAL"]
     await client.close()
 
 

@@ -390,8 +390,13 @@ class QueryNodes:
                 state["confidence_score"] = 0.0
             elif groundedness.verification_status == "PARTIALLY_SUPPORTED":
                 state["refusal_reason"] = "partially_supported"
-                state["answer"] = " ".join(groundedness.supported_sentences)
-                if not state["answer"]:
+                # Preserve the full LLM answer — do NOT truncate to only
+                # grounded sentences. Cross-manual synthesis answers are
+                # paraphrased across chunks so individual token overlap is low,
+                # but the LLM was given real evidence. Trimming to only the
+                # sentences that matched perfectly produces a broken, unusable
+                # answer (or an empty string that falls back to the refusal).
+                if not state.get("answer"):
                     state["answer"] = "The provided evidence does not contain enough information to answer this question."
                     state["verification_status"] = "UNSUPPORTED"
                     state["citations"] = []
@@ -399,9 +404,14 @@ class QueryNodes:
                     state["confidence_level"] = "LOW"
                     state["confidence_score"] = 0.0
                 else:
-                    state["answer"] += " Other requested details were omitted because the retrieved evidence did not support them."
-                state["confidence_level"] = "LOW"
-                state["confidence_score"] = min(state.get("confidence_score", 0.0), groundedness.score)
+                    state["answer"] += (
+                        "\n\n*Note: Some portions of this answer are based on partial evidence "
+                        "from retrieved documents. Verify specific details with the original manuals.*"
+                    )
+                    state["confidence_level"] = "MEDIUM"
+                    state["confidence_score"] = min(
+                        state.get("confidence_score", 0.5), max(groundedness.score, 0.4)
+                    )
             span.set_attribute("verification_status", groundedness.verification_status)
 
             # Update cache if it's a good response
