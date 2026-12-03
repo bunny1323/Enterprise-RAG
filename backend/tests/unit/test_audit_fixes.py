@@ -210,10 +210,13 @@ class TestRRFRerankerService:
         assert len(result) == 1
         assert result[0].chunk_id == "chunk-abc"
         assert result[0].document_id == "doc-xyz"
-        assert result[0].metadata == {
-            "section": "4.1",
-            "page": 12,
-            "_rerank_requirement_scores": {"sample": pytest.approx(0.95, 0.01)},
+        assert result[0].metadata["section"] == "4.1"
+        assert result[0].metadata["page"] == 12
+        assert result[0].metadata["_score_type"] == "cross_encoder_logit"
+        assert result[0].metadata["_rrf_score"] == 0.2
+        assert result[0].metadata["_raw_rerank_score"] == pytest.approx(0.95, 0.01)
+        assert result[0].metadata["_rerank_requirement_scores"] == {
+            "sample": pytest.approx(0.95, 0.01)
         }
 
     @pytest.mark.asyncio

@@ -8,7 +8,7 @@ function makeId() {
 
 interface AskOptions {
   industry?: string | null;
-  documentId?: string | null;
+  documentGroupIds?: string[];
   topK?: number;
 }
 
@@ -55,7 +55,7 @@ export function useChat() {
         {
           query,
           industry: options.industry ?? null,
-          document_id: options.documentId ?? null,
+          document_group_ids: options.documentGroupIds ?? [],
           top_k: options.topK ?? 5,
           stream: true,
         },
@@ -83,7 +83,10 @@ export function useChat() {
               content: data.answer || accumulated,
               citations: data.citations,
               confidence: data.confidence_score,
+              confidenceLabel: data.confidence,
+              confidencePercentage: data.confidence_percentage,
               hallucinationStatus: data.hallucination_status,
+              verificationStatus: data.verification_status,
               latencyMs: data.latency_ms,
               queryId: data.query_id,
               images: data.images,

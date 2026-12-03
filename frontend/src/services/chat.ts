@@ -15,26 +15,36 @@ export interface StreamHandlers {
 }
 
 export function normalizeChatResponse(data: any): ChatResponse {
+  const rawScore =
+    typeof data.confidence_score === "number" && Number.isFinite(data.confidence_score)
+      ? Math.max(0, Math.min(1, data.confidence_score))
+      : undefined;
+
+  const rawPct =
+    typeof data.confidence_percentage === "number" && Number.isFinite(data.confidence_percentage)
+      ? Math.max(0, Math.min(100, Math.round(data.confidence_percentage)))
+      : rawScore !== undefined
+      ? Math.round(rawScore * 100)
+      : null;
+
   return {
     answer: data.answer || "No response generated.",
     citations: (data.citations || []).map((c: any) => ({
       document_id: c.document_id || "",
       document_name: c.file_name || c.document_name || c.document_id || "Document",
+      manual_title: c.manual_title,
       page_number: c.page_number,
+      printed_page_number: c.printed_page_number,
+      pdf_page_number: c.pdf_page_number,
+      section: c.section,
       snippet: c.snippet || "",
       chunk_id: c.chunk_id,
       weight: c.weight,
       bbox: c.bbox,
     })),
-    confidence_score:
-      typeof data.confidence_score === "number"
-        ? data.confidence_score
-        : data.confidence === "HIGH"
-        ? 0.95
-        : data.confidence === "MEDIUM"
-        ? 0.75
-        : 0.5,
-    confidence: data.confidence,
+    confidence_score: rawScore,
+    confidence_percentage: rawPct,
+    confidence: data.confidence || "NOT_ASSESSED",
     hallucination_status: data.verification_status === "UNSUPPORTED",
     verification_status: data.verification_status,
     reasoning_trace: [
@@ -75,6 +85,7 @@ export async function streamChatCompletion(
         query: request.query,
         top_k: request.top_k ?? 10,
         retrieval_profile: "default",
+        document_group_ids: request.document_group_ids ?? [],
       }),
       signal,
     });

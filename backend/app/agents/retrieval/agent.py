@@ -429,6 +429,7 @@ class RetrievalAgent:
             )
 
             # 2. Parallel retrieval channels
+            doc_group_ids = query_state.document_group_ids
             extra_ranked_lists: list[list[SearchResult]] = []
             tasks = {
                 "dense": self._dense_svc.search(
@@ -437,6 +438,7 @@ class RetrievalAgent:
                     tenant_id=ctx.tenant_id,
                     knowledge_base_id=ctx.knowledge_base_id,
                     permitted_access_levels=permitted_access_levels,
+                    document_group_ids=doc_group_ids,
                 ),
                 "bm25": self._bm25_svc.search(
                     query_text=norm.clean_query,
@@ -444,6 +446,7 @@ class RetrievalAgent:
                     tenant_id=ctx.tenant_id,
                     knowledge_base_id=ctx.knowledge_base_id,
                     permitted_access_levels=permitted_access_levels,
+                    document_group_ids=doc_group_ids,
                 ),
             }
 
@@ -461,6 +464,7 @@ class RetrievalAgent:
                     tenant_id=ctx.tenant_id,
                     knowledge_base_id=ctx.knowledge_base_id,
                     permitted_access_levels=permitted_access_levels,
+                    document_group_ids=doc_group_ids,
                 )
                 logger.info(
                     "retrieval_agent.morphological_bm25",
@@ -485,6 +489,7 @@ class RetrievalAgent:
                     tenant_id=ctx.tenant_id,
                     knowledge_base_id=ctx.knowledge_base_id,
                     permitted_access_levels=permitted_access_levels,
+                    document_group_ids=doc_group_ids,
                 )
                 logger.info(
                     "retrieval_agent.typo_bm25",
@@ -731,7 +736,7 @@ class RetrievalAgent:
                 subquery=sum(len(result_list) for result_list in extra_ranked_lists),
                 graph=len(graph_results),
             )
-                
+
             # Apply intent-based strategy modifications
             if intent in ("IMAGE_RETRIEVAL", "DIAGRAM_RETRIEVAL", "PAGE_RETRIEVAL", "SPECIFICATION"):
                 for lst in channel_lists:
@@ -870,7 +875,7 @@ class RetrievalAgent:
                     norm.clean_query,
                     hierarchical_results,
                 )
-                
+
                 conf_level = conf.level
                 conf_score = conf.score
 

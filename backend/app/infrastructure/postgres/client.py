@@ -140,6 +140,26 @@ CREATE TABLE IF NOT EXISTS knowledge_base_versions (
     updated_at            TIMESTAMPTZ DEFAULT NOW(),
     PRIMARY KEY (knowledge_base_id, tenant_id)
 );
+
+CREATE TABLE IF NOT EXISTS document_groups (
+    id                    UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+    name                  TEXT        NOT NULL,
+    description           TEXT,
+    industry              TEXT,
+    tenant_id             TEXT        NOT NULL DEFAULT 'default',
+    knowledge_base_id     TEXT        NOT NULL DEFAULT 'default',
+    created_at            TIMESTAMPTZ DEFAULT NOW(),
+    updated_at            TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS document_group_memberships (
+    group_id              UUID        REFERENCES document_groups(id) ON DELETE CASCADE,
+    document_id           UUID        REFERENCES documents(id) ON DELETE CASCADE,
+    tenant_id             TEXT        NOT NULL DEFAULT 'default',
+    knowledge_base_id     TEXT        NOT NULL DEFAULT 'default',
+    assigned_at           TIMESTAMPTZ DEFAULT NOW(),
+    PRIMARY KEY (group_id, document_id)
+);
 """
 
 _INDEXES_SQL = """
@@ -164,6 +184,11 @@ CREATE INDEX IF NOT EXISTS idx_doc_struct_doc ON document_structure(document_id)
 CREATE INDEX IF NOT EXISTS idx_doc_struct_type ON document_structure(structure_type);
 CREATE INDEX IF NOT EXISTS idx_doc_struct_tenant ON document_structure(tenant_id, knowledge_base_id);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_doc_struct_unique ON document_structure(document_id, structure_type, number, title);
+
+CREATE INDEX IF NOT EXISTS idx_doc_groups_tenant ON document_groups(tenant_id, knowledge_base_id);
+CREATE INDEX IF NOT EXISTS idx_doc_group_memberships_group ON document_group_memberships(group_id);
+CREATE INDEX IF NOT EXISTS idx_doc_group_memberships_document ON document_group_memberships(document_id);
+CREATE INDEX IF NOT EXISTS idx_doc_group_memberships_tenant ON document_group_memberships(tenant_id, knowledge_base_id);
 """
 
 class PostgresClient:
@@ -479,7 +504,7 @@ class PostgresClient:
                     error_message[:2000],
                 )
                 return retrying
-        
+
     async def _initialize_base_schema(self) -> None:
         """Create tables if they do not exist."""
         await self.execute(_BASE_TABLES_SQL)
@@ -547,7 +572,7 @@ class PostgresClient:
             except Exception as err:
                 # Log but don't fail — some may already exist or have different types
                 logger.warning("postgres.migration_warning", sql=sql[:80], error=str(err))
-        
+
         # ── Handle tenant-scoped uniqueness constraint ──────────────────────────
         await self._apply_tenant_uniqueness_constraint()
         logger.info("postgres.column_migrations_applied")
@@ -581,7 +606,7 @@ class PostgresClient:
                 return
         except Exception as err:
             logger.warning("postgres.constraint_check_failed", error=str(err))
-        
+
         # Check for duplicate (tenant_id, knowledge_base_id, sha256) tuples.
         try:
             duplicates = await self.fetch(
@@ -592,7 +617,7 @@ class PostgresClient:
                    HAVING COUNT(*) > 1
                    ORDER BY cnt DESC"""
             )
-            
+
             if duplicates:
                 logger.warning(
                     "postgres.duplicate_tenant_sha256_found",
@@ -616,7 +641,7 @@ class PostgresClient:
                 return
         except Exception as err:
             logger.warning("postgres.duplicate_check_failed", error=str(err))
-        
+
         # No duplicates found — safe to add the hard constraint
         try:
             await self.execute("ALTER TABLE documents DROP CONSTRAINT IF EXISTS documents_sha256_key")
@@ -1009,6 +1034,74 @@ class PostgresClient:
                     doc_uuid,
                 )
                 return True
+
+    # ── Document Group Helpers ────────────────────────────────────────────────────
+
+    async def get_documents_in_group(
+        self,
+        group_id: UUID,
+        tenant_id: str,
+        knowledge_base_id: str,
+    ) -> list[UUID]:
+        """Return all document IDs belonging to a document group."""
+        rows = await self.fetch(
+            """
+            SELECT document_id
+            FROM document_group_memberships
+            WHERE group_id = $1 AND tenant_id = $2 AND knowledge_base_id = $3
+            """,
+            group_id,
+            tenant_id,
+            knowledge_base_id,
+        )
+        return [UUID(r["document_id"]) for r in rows]
+
+    async def get_groups_for_document(
+        self,
+        document_id: UUID,
+        tenant_id: str,
+        knowledge_base_id: str,
+    ) -> list[dict[str, Any]]:
+        """Return all groups a document belongs to."""
+        return await self.fetch(
+            """
+            SELECT dg.id, dg.name, dg.description, dg.industry
+            FROM document_groups dg
+            JOIN document_group_memberships dgm ON dgm.group_id = dg.id
+            WHERE dgm.document_id = $1 AND dg.tenant_id = $2 AND dg.knowledge_base_id = $3
+            """,
+            document_id,
+            tenant_id,
+            knowledge_base_id,
+        )
+
+    async def update_chunk_document_groups(
+        self,
+        document_id: UUID,
+        tenant_id: str,
+        knowledge_base_id: str,
+        group_ids: list[str],
+    ) -> int:
+        """Update document_group_id for all chunks of a document."""
+        if not group_ids:
+            return 0
+        # Store as comma-separated list for now (can be extended to array type later)
+        group_ids_str = ",".join(group_ids)
+        return await self.execute(
+            """
+            UPDATE chunks
+            SET metadata = jsonb_set(
+                COALESCE(metadata, '{}'::jsonb),
+                '{document_group_ids}',
+                $4::jsonb
+            )
+            WHERE document_id = $1 AND tenant_id = $2 AND knowledge_base_id = $3
+            """,
+            document_id,
+            tenant_id,
+            knowledge_base_id,
+            f'"{group_ids_str}"',
+        )
 
     # ── Query helpers ──────────────────────────────────────────────────────────
 

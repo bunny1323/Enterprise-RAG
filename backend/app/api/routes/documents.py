@@ -13,7 +13,6 @@ from pydantic import BaseModel
 from app.agents.supervisor.agent import IngestionSupervisor
 from app.api.dependencies import (
     PostgresDep,
-    SupervisorDep,
     TenantContextDep,
     get_supervisor,
     require_admin_access,
@@ -89,7 +88,7 @@ async def upload_document(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(val_err),
         ) from val_err
-    except IOError as io_err:
+    except OSError as io_err:
         logger.error("upload.storage_io_error", error=str(io_err), filename=file.filename)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -471,8 +470,8 @@ async def delete_document(
             logger.warning("documents.storage_delete_warning", error=str(e), path=storage_path)
 
         try:
-            from pathlib import Path
             import shutil
+            from pathlib import Path
 
             settings = getattr(request.app.state, "settings", None)
             if settings:
@@ -500,3 +499,433 @@ async def delete_document(
         "document_id": document_id,
         "detail": "Purged from PostgreSQL, Weaviate, Neo4j, and local storage.",
     }
+
+
+# ── Document Group Endpoints ───────────────────────────────────────────────────
+
+class DocumentGroupCreate(BaseModel):
+    name: str
+    description: str | None = None
+    industry: str | None = None
+
+
+class DocumentGroupUpdate(BaseModel):
+    name: str | None = None
+    description: str | None = None
+
+
+class DocumentGroupResponse(BaseModel):
+    group_id: str
+    name: str
+    description: str | None
+    industry: str | None
+    document_count: int
+    created_at: str
+    updated_at: str
+
+
+@router.get(
+    "/groups",
+    summary="List document groups for the tenant/knowledge base",
+)
+async def list_document_groups(
+    postgres: PostgresDep,
+    tenant_ctx: TenantContextDep,
+) -> dict:
+    """List all document groups with document counts."""
+    require_authenticated_access(tenant_ctx, "Document group listing")
+
+    rows = await postgres.fetch(
+        """
+        SELECT dg.id, dg.name, dg.description, dg.industry, dg.created_at, dg.updated_at,
+               COUNT(dgm.document_id) as document_count
+        FROM document_groups dg
+        LEFT JOIN document_group_memberships dgm ON dgm.group_id = dg.id
+        WHERE dg.tenant_id = $1 AND dg.knowledge_base_id = $2
+        GROUP BY dg.id
+        ORDER BY dg.name
+        """,
+        tenant_ctx.tenant_id,
+        tenant_ctx.knowledge_base_id,
+    )
+
+    return {
+        "groups": [
+            {
+                "group_id": str(r["id"]),
+                "name": r["name"],
+                "description": r["description"],
+                "industry": r["industry"],
+                "document_count": r["document_count"],
+                "created_at": r["created_at"].isoformat() if r["created_at"] else None,
+                "updated_at": r["updated_at"].isoformat() if r["updated_at"] else None,
+            }
+            for r in rows
+        ],
+        "count": len(rows),
+    }
+
+
+@router.post(
+    "/groups",
+    status_code=status.HTTP_201_CREATED,
+    summary="Create a new document group",
+)
+async def create_document_group(
+    body: DocumentGroupCreate,
+    postgres: PostgresDep,
+    tenant_ctx: TenantContextDep,
+) -> DocumentGroupResponse:
+    """Create a new document group."""
+    require_admin_access(tenant_ctx, "Document group creation")
+
+    row = await postgres.fetchrow(
+        """
+        INSERT INTO document_groups (name, description, industry, tenant_id, knowledge_base_id)
+        VALUES ($1, $2, $3, $4, $5)
+        RETURNING id, name, description, industry, created_at, updated_at
+        """,
+        body.name,
+        body.description,
+        body.industry,
+        tenant_ctx.tenant_id,
+        tenant_ctx.knowledge_base_id,
+    )
+
+    return DocumentGroupResponse(
+        group_id=str(row["id"]),
+        name=row["name"],
+        description=row["description"],
+        industry=row["industry"],
+        document_count=0,
+        created_at=row["created_at"].isoformat() if row["created_at"] else None,
+        updated_at=row["updated_at"].isoformat() if row["updated_at"] else None,
+    )
+
+
+@router.get(
+    "/groups/{group_id}",
+    summary="Get document group details with member documents",
+)
+async def get_document_group(
+    group_id: str,
+    postgres: PostgresDep,
+    tenant_ctx: TenantContextDep,
+) -> dict:
+    """Get a document group with its member documents."""
+    require_authenticated_access(tenant_ctx, "Document group retrieval")
+
+    try:
+        group_uuid = uuid.UUID(group_id)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid group_id format",
+        )
+
+    group = await postgres.fetchrow(
+        """
+        SELECT id, name, description, industry, created_at, updated_at
+        FROM document_groups
+        WHERE id = $1 AND tenant_id = $2 AND knowledge_base_id = $3
+        """,
+        group_uuid,
+        tenant_ctx.tenant_id,
+        tenant_ctx.knowledge_base_id,
+    )
+
+    if not group:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Document group not found",
+        )
+
+    docs = await postgres.fetch(
+        """
+        SELECT d.id, d.file_name, d.industry, d.status, d.created_at
+        FROM documents d
+        JOIN document_group_memberships dgm ON dgm.document_id = d.id
+        WHERE dgm.group_id = $1 AND d.tenant_id = $2 AND d.knowledge_base_id = $3
+        ORDER BY d.created_at DESC
+        """,
+        group_uuid,
+        tenant_ctx.tenant_id,
+        tenant_ctx.knowledge_base_id,
+    )
+
+    return {
+        "group_id": str(group["id"]),
+        "name": group["name"],
+        "description": group["description"],
+        "industry": group["industry"],
+        "created_at": group["created_at"].isoformat() if group["created_at"] else None,
+        "updated_at": group["updated_at"].isoformat() if group["updated_at"] else None,
+        "documents": [
+            {
+                "document_id": str(d["id"]),
+                "file_name": d["file_name"],
+                "industry": d["industry"],
+                "status": d["status"],
+                "created_at": d["created_at"].isoformat() if d["created_at"] else None,
+            }
+            for d in docs
+        ],
+        "document_count": len(docs),
+    }
+
+
+@router.patch(
+    "/groups/{group_id}",
+    summary="Update a document group",
+)
+async def update_document_group(
+    group_id: str,
+    body: DocumentGroupUpdate,
+    postgres: PostgresDep,
+    tenant_ctx: TenantContextDep,
+) -> DocumentGroupResponse:
+    """Update a document group's name and/or description."""
+    require_admin_access(tenant_ctx, "Document group update")
+
+    try:
+        group_uuid = uuid.UUID(group_id)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid group_id format",
+        )
+
+    # Build dynamic update
+    updates = []
+    params = [group_uuid, tenant_ctx.tenant_id, tenant_ctx.knowledge_base_id]
+    param_idx = 4
+
+    if body.name is not None:
+        updates.append(f"name = ${param_idx}")
+        params.append(body.name)
+        param_idx += 1
+    if body.description is not None:
+        updates.append(f"description = ${param_idx}")
+        params.append(body.description)
+        param_idx += 1
+
+    if not updates:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No fields to update",
+        )
+
+    updates.append("updated_at = NOW()")
+
+    row = await postgres.fetchrow(
+        f"""
+        UPDATE document_groups
+        SET {", ".join(updates)}
+        WHERE id = $1 AND tenant_id = $2 AND knowledge_base_id = $3
+        RETURNING id, name, description, industry, created_at, updated_at
+        """,
+        *params,
+    )
+
+    if not row:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Document group not found",
+        )
+
+    count = await postgres.fetchval(
+        "SELECT COUNT(*) FROM document_group_memberships WHERE group_id = $1",
+        group_uuid,
+    )
+
+    return DocumentGroupResponse(
+        group_id=str(row["id"]),
+        name=row["name"],
+        description=row["description"],
+        industry=row["industry"],
+        document_count=count,
+        created_at=row["created_at"].isoformat() if row["created_at"] else None,
+        updated_at=row["updated_at"].isoformat() if row["updated_at"] else None,
+    )
+
+
+@router.delete(
+    "/groups/{group_id}",
+    summary="Delete a document group (must be empty or force with reassignment)",
+)
+async def delete_document_group(
+    group_id: str,
+    postgres: PostgresDep,
+    tenant_ctx: TenantContextDep,
+    force: bool = False,
+) -> dict:
+    """Delete a document group. Must be empty unless force=true."""
+    require_admin_access(tenant_ctx, "Document group deletion")
+
+    try:
+        group_uuid = uuid.UUID(group_id)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid group_id format",
+        )
+
+    member_count = await postgres.fetchval(
+        "SELECT COUNT(*) FROM document_group_memberships WHERE group_id = $1 AND tenant_id = $2 AND knowledge_base_id = $3",
+        group_uuid,
+        tenant_ctx.tenant_id,
+        tenant_ctx.knowledge_base_id,
+    )
+
+    if member_count > 0 and not force:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Group has {member_count} documents. Remove them first or use force=true.",
+        )
+
+    deleted = await postgres.execute(
+        """
+        DELETE FROM document_groups
+        WHERE id = $1 AND tenant_id = $2 AND knowledge_base_id = $3
+        """,
+        group_uuid,
+        tenant_ctx.tenant_id,
+        tenant_ctx.knowledge_base_id,
+    )
+
+    if deleted == "DELETE 0":
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Document group not found",
+        )
+
+    return {"status": "deleted", "group_id": group_id}
+
+
+@router.post(
+    "/groups/{group_id}/documents",
+    summary="Assign documents to a group",
+)
+async def assign_documents_to_group(
+    group_id: str,
+    body: dict,
+    postgres: PostgresDep,
+    tenant_ctx: TenantContextDep,
+) -> dict:
+    """Assign one or more documents to a document group."""
+    require_admin_access(tenant_ctx, "Document group assignment")
+
+    try:
+        group_uuid = uuid.UUID(group_id)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid group_id format",
+        )
+
+    document_ids = body.get("document_ids", [])
+    if not document_ids:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="document_ids array is required",
+        )
+
+    # Verify group exists
+    group = await postgres.fetchrow(
+        "SELECT id FROM document_groups WHERE id = $1 AND tenant_id = $2 AND knowledge_base_id = $3",
+        group_uuid,
+        tenant_ctx.tenant_id,
+        tenant_ctx.knowledge_base_id,
+    )
+    if not group:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Document group not found",
+        )
+
+    # Verify documents exist and belong to tenant
+    doc_uuids = []
+    for doc_id in document_ids:
+        try:
+            doc_uuids.append(uuid.UUID(doc_id))
+        except ValueError:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Invalid document_id format: {doc_id}",
+            )
+
+    existing_docs = await postgres.fetch(
+        """
+        SELECT id FROM documents
+        WHERE id = ANY($1) AND tenant_id = $2 AND knowledge_base_id = $3
+        """,
+        doc_uuids,
+        tenant_ctx.tenant_id,
+        tenant_ctx.knowledge_base_id,
+    )
+
+    if len(existing_docs) != len(doc_uuids):
+        found = {str(d["id"]) for d in existing_docs}
+        missing = [d for d in document_ids if d not in found]
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Documents not found: {missing}",
+        )
+
+    # Insert memberships (ON CONFLICT DO NOTHING to handle duplicates gracefully)
+    for doc_uuid in doc_uuids:
+        await postgres.execute(
+            """
+            INSERT INTO document_group_memberships (group_id, document_id, tenant_id, knowledge_base_id)
+            VALUES ($1, $2, $3, $4)
+            ON CONFLICT (group_id, document_id) DO NOTHING
+            """,
+            group_uuid,
+            doc_uuid,
+            tenant_ctx.tenant_id,
+            tenant_ctx.knowledge_base_id,
+        )
+
+    return {"status": "assigned", "group_id": group_id, "document_count": len(doc_uuids)}
+
+
+@router.delete(
+    "/groups/{group_id}/documents/{document_id}",
+    summary="Remove a document from a group",
+)
+async def remove_document_from_group(
+    group_id: str,
+    document_id: str,
+    postgres: PostgresDep,
+    tenant_ctx: TenantContextDep,
+) -> dict:
+    """Remove a document from a document group without deleting the document."""
+    require_admin_access(tenant_ctx, "Document group membership removal")
+
+    try:
+        group_uuid = uuid.UUID(group_id)
+        doc_uuid = uuid.UUID(document_id)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid group_id or document_id format",
+        )
+
+    deleted = await postgres.execute(
+        """
+        DELETE FROM document_group_memberships
+        WHERE group_id = $1 AND document_id = $2 AND tenant_id = $3 AND knowledge_base_id = $4
+        """,
+        group_uuid,
+        doc_uuid,
+        tenant_ctx.tenant_id,
+        tenant_ctx.knowledge_base_id,
+    )
+
+    if deleted == "DELETE 0":
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Document not found in this group",
+        )
+
+    return {"status": "removed", "group_id": group_id, "document_id": document_id}

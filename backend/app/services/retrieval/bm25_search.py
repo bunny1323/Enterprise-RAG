@@ -1,7 +1,6 @@
 """
 BM25 Keyword Search Service backed by Weaviate BM25 inverted index.
 """
-from typing import Any
 
 from app.config.logging import get_logger
 from app.infrastructure.weaviate.client import WeaviateClient
@@ -25,6 +24,7 @@ class BM25SearchService:
         tenant_id: str = "default",
         knowledge_base_id: str = "default",
         permitted_access_levels: list[str] | None = None,
+        document_group_ids: list[str] | None = None,
     ) -> list[SearchResult]:
         """
         Execute BM25 keyword search.
@@ -44,6 +44,7 @@ class BM25SearchService:
                 if permitted_access_levels is not None
                 else ["PUBLIC", "INTERNAL"]
             ),
+            document_group_ids=document_group_ids,
         )
 
         results: list[SearchResult] = []

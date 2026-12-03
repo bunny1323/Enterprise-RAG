@@ -15,6 +15,7 @@ class QueryState(BaseModel):
     trace_id: str = ""
     tenant_context: TenantContext
     top_k: int = 10
+    document_group_ids: list[str] = Field(default_factory=list)
     intent: str = "FACTUAL"
     intent_confidence: float = 1.0
     dense_results: list[SearchResult] = Field(default_factory=list)

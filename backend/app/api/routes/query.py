@@ -3,7 +3,7 @@ Query and Chat API Routes.
 POST /api/v1/chat   — Grounded RAG conversational endpoint
 POST /api/v1/search — Raw search endpoint (Retrieval only)
 POST /api/v1/rag/debug — RAG pipeline debug endpoint
-"""                                                                                              
+"""
 
 import asyncio
 import time
@@ -208,6 +208,7 @@ async def chat_query(
         refined_query="",
         tenant_context=tenant_ctx,
         top_k=body.top_k,
+        document_group_ids=body.document_group_ids,
         intent="",
         intent_confidence=0.0,
         permitted_access_levels=permitted_access_levels,
@@ -301,6 +302,8 @@ async def chat_query(
         citations=final_state["citations"],
         confidence=final_state["confidence_level"],
         confidence_score=final_state["confidence_score"],
+        confidence_percentage=final_state.get("confidence_percentage"),
+        quality_metrics=final_state.get("quality_metrics", {}),
         evidence=[
             EvidenceSnippet(
                 chunk_id=item.chunk_id,
@@ -630,7 +633,7 @@ async def get_evaluation_metrics() -> dict:
     eval_path = Path("data/evaluations/latest.json")
     if eval_path.exists():
         try:
-            with open(eval_path, "r", encoding="utf-8") as f:
+            with open(eval_path, encoding="utf-8") as f:
                 return json.load(f)
         except Exception as e:
             logger.warning("evaluation.load_failed", error=str(e))

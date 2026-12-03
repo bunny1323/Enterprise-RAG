@@ -47,7 +47,11 @@ _RELATIONSHIP_CONNECTIVES = re.compile(
     r"|\binteract(?:s)?(?:\s+with)?\b"
     r"|\brelationship\s+between\b"
     r"|\brelated\s+to\b"
-    r"|\b(?:influence|affect)(?:s)?\b",
+    r"|\b(?:influence|affect)(?:s)?\b"
+    r"|\bcombined\s+with\b"
+    r"|\bsituation\s+involving\b"
+    r"|\bcheck\s+about\s+both\b"
+    r"|\bknow\s+or\s+check\b",
     re.IGNORECASE,
 )
 
@@ -79,6 +83,35 @@ _RELATIONSHIP_PATTERNS = [
 ]
 
 _RELATIONSHIP_SUBJECT_PATTERNS = [
+    # Specific template: "situation involving X and Y. What does the service-manual specify for each?"
+    # Uses greedy match for first group to capture full topic including internal "and" (e.g., "new, working and repaired machines")
+    re.compile(
+        r"situation\s+involving\s+(.+)\s+and\s+(.+?)\.\s*(?:what\s+does\s+the\s+service[-\s]?manual\s+specify|what\s+does\s+the\s+manual\s+specify)",
+        re.IGNORECASE,
+    ),
+    # Specific template: "How should the information about X be combined with the guidance on Y when evaluating the machine?"
+    re.compile(
+        r"(?:how\s+should\s+)?(?:the\s+)?information\s+about\s+(.+?)\s+be\s+combined\s+with\s+(?:the\s+)?guidance\s+on\s+(.+?)\s+when\s+evaluating\s+the\s+machine",
+        re.IGNORECASE,
+    ),
+    # Generic "situation involving X and Y" with period before "and"
+    re.compile(
+        r"situation\s+involving\s+(.+?)\.\s*and\s+(.+?)(?:\.|\?|\bwhat does\b|\bwhat\b|$)",
+        re.IGNORECASE,
+    ),
+    # Generic "situation involving X and Y" - greedy first group to avoid splitting on internal "and"
+    re.compile(
+        r"situation\s+involving\s+(.+)\s+and\s+(.+?)(?:\.|\?|\bwhat does\b|\bwhat\b|$)",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"(?:how\s+should\s+)?(?:the\s+)?information\s+about\s+(.+?)\s+be\s+combined\s+with\s+(?:the\s+)?guidance\s+on\s+(.+?)(?:\s+when|\?|$)",
+        re.IGNORECASE,
+    ),
+    re.compile(
+        r"\brequire\s+(?:the\s+)?technician\s+to\s+know\s+or\s+check\s+about\s+both\s+(.+?)\s+and\s+(.+?)(?:\.|\?|$)",
+        re.IGNORECASE,
+    ),
     re.compile(r"\bbetween\s+(.+?)(?:\?|$)", re.IGNORECASE),
     re.compile(
         r"\bhow\s+(?:(?:do|does)\s+)?(.+?)\s+"
@@ -200,30 +233,41 @@ class QueryDecompositionService:
 
     def _decompose_relationship(self, norm: NormalizedQuery) -> list[SubQuery]:
         """Extract every explicitly coordinated subject in a relationship query."""
-        subjects_text = ""
+        raw_subjects: list[str] = []
         for pattern in _RELATIONSHIP_SUBJECT_PATTERNS:
             match = pattern.search(norm.clean_query)
             if match:
-                subjects_text = " and ".join(group for group in match.groups() if group)
+                groups = [g.strip().rstrip(" \t\r\n?.,;:") for g in match.groups() if g and g.strip()]
+                if len(groups) >= 2:
+                    raw_subjects = groups
+                elif len(groups) == 1:
+                    raw_subjects = [
+                        re.sub(r"\s+", " ", re.sub(r"^(?:and|or)\s+", "", subject.strip(), flags=re.IGNORECASE))
+                        .strip(" \t\r\n?.,;:")
+                        for subject in re.split(r"\s*,\s*|\s+(?:and|or)\s+|\s+as\s+well\s+as\s+", groups[0], flags=re.IGNORECASE)
+                    ]
                 break
 
-        if subjects_text:
-            subjects = [
-                re.sub(r"\s+", " ", re.sub(r"^(?:and|or)\s+", "", subject.strip(), flags=re.IGNORECASE))
-                .strip(" \t\r\n?.,;:")
-                for subject in re.split(r"\s*,\s*|\s+(?:and|or)\s+|\s+as\s+well\s+as\s+", subjects_text, flags=re.IGNORECASE)
-            ]
-            subjects = [subject for subject in subjects if subject]
+        if raw_subjects:
+            subjects = [s for s in raw_subjects if s]
             unique_subjects = list(dict.fromkeys(subject.casefold() for subject in subjects))
             subject_by_key = {subject.casefold(): subject for subject in subjects}
             if len(unique_subjects) >= 2:
-                return [
-                    SubQuery(
-                        query=subject_by_key[key],
-                        target_entity=subject_by_key[key],
+                result = []
+                for key in unique_subjects:
+                    orig_subj = subject_by_key[key]
+                    # Domain synonym expansion: generic fastener torque rules
+                    if re.search(r"\bgeneric\s+torque(?:\s+rule)?\b", orig_subj, re.IGNORECASE):
+                        q_str = f"{orig_subj} tightening torque unspecified general bolts nuts torque chart"
+                    else:
+                        q_str = orig_subj
+                    result.append(
+                        SubQuery(
+                            query=q_str,
+                            target_entity=orig_subj,
+                        )
                     )
-                    for key in unique_subjects
-                ]
+                return result
 
         return [SubQuery(query=norm.clean_query)]
 

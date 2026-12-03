@@ -194,6 +194,12 @@ class WeaviateClient:
                     description="Absolute filesystem path to extracted figure image",
                     skip_vectorization=True,
                 ),
+                wvc.config.Property(
+                    name="document_group_id",
+                    data_type=wvc.config.DataType.TEXT,
+                    description="Document group UUID for group-based retrieval",
+                    skip_vectorization=True,
+                ),
             ],
         )
         logger.info("weaviate.collection_created", name=_COLLECTION_NAME)
@@ -207,11 +213,12 @@ class WeaviateClient:
             existing = set()
 
         additions = [
-            ("section",        wvc.config.DataType.TEXT, "Human-readable section label",     False),
-            ("section_title",  wvc.config.DataType.TEXT, "Canonical section title",           False),
-            ("file_name",      wvc.config.DataType.TEXT, "Original uploaded filename",        True),
-            ("section_number", wvc.config.DataType.INT,  "Parsed section number",             True),
-            ("image_path",     wvc.config.DataType.TEXT, "Filesystem path to figure image",  True),
+            ("section",              wvc.config.DataType.TEXT, "Human-readable section label",     False),
+            ("section_title",        wvc.config.DataType.TEXT, "Canonical section title",           False),
+            ("file_name",            wvc.config.DataType.TEXT, "Original uploaded filename",        True),
+            ("section_number",       wvc.config.DataType.INT,  "Parsed section number",             True),
+            ("image_path",           wvc.config.DataType.TEXT, "Filesystem path to figure image",  True),
+            ("document_group_id",    wvc.config.DataType.TEXT, "Document group UUID for group-based retrieval", True),
         ]
         for name, dtype, desc, skip_vec in additions:
             if name not in existing:
@@ -265,7 +272,7 @@ class WeaviateClient:
         client = self._require_client()
         if not client.collections.exists(_COLLECTION_NAME):
             return 0
-        
+
         collection = client.collections.get(_COLLECTION_NAME)
         agg = collection.aggregate.over_all(total_count=True)
         return agg.total_count
@@ -316,6 +323,7 @@ class WeaviateClient:
                     "section_title": chunk.section_title or "",
                     "file_name": chunk.file_name or "",
                     "image_path": chunk.image_path or "",
+                    "document_group_id": chunk.document_group_id or "",
                 }
                 batch.add_object(
                     properties=properties,
@@ -427,8 +435,9 @@ class WeaviateClient:
         tenant_id: str = "default",
         knowledge_base_id: str = "default",
         permitted_access_levels: list[str] | None = None,
+        document_group_ids: list[str] | None = None,
     ) -> list[dict[str, Any]]:
-        """Dense vector search filtered by tenant, knowledge_base, and access levels."""
+        """Dense vector search filtered by tenant, knowledge_base, access levels, and document groups."""
         client = self._require_client()
         collection = client.collections.get(_COLLECTION_NAME)
 
@@ -439,11 +448,23 @@ class WeaviateClient:
         )
         if not levels:
             return []
+
         filters = (
             wvc.query.Filter.by_property("tenant_id").equal(tenant_id)
             & wvc.query.Filter.by_property("knowledge_base_id").equal(knowledge_base_id)
             & _access_classification_filter(levels)
         )
+
+        if document_group_ids:
+            # Filter by document_group_id - Weaviate stores as comma-separated string
+            group_filters = [
+                wvc.query.Filter.by_property("document_group_id").like(f"*{gid}*")
+                for gid in document_group_ids
+            ]
+            combined_group_filter = group_filters[0]
+            for gf in group_filters[1:]:
+                combined_group_filter = combined_group_filter | gf
+            filters = filters & combined_group_filter
 
         response = collection.query.near_vector(
             near_vector=query_vector,
@@ -469,8 +490,9 @@ class WeaviateClient:
         tenant_id: str = "default",
         knowledge_base_id: str = "default",
         permitted_access_levels: list[str] | None = None,
+        document_group_ids: list[str] | None = None,
     ) -> list[dict[str, Any]]:
-        """BM25 sparse keyword search filtered by tenant and access levels."""
+        """BM25 sparse keyword search filtered by tenant, access levels, and document groups."""
         client = self._require_client()
         collection = client.collections.get(_COLLECTION_NAME)
 
@@ -481,11 +503,22 @@ class WeaviateClient:
         )
         if not levels:
             return []
+
         filters = (
             wvc.query.Filter.by_property("tenant_id").equal(tenant_id)
             & wvc.query.Filter.by_property("knowledge_base_id").equal(knowledge_base_id)
             & _access_classification_filter(levels)
         )
+
+        if document_group_ids:
+            group_filters = [
+                wvc.query.Filter.by_property("document_group_id").like(f"*{gid}*")
+                for gid in document_group_ids
+            ]
+            combined_group_filter = group_filters[0]
+            for gf in group_filters[1:]:
+                combined_group_filter = combined_group_filter | gf
+            filters = filters & combined_group_filter
 
         response = collection.query.bm25(
             query=query_text,

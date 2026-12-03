@@ -12,6 +12,10 @@ from app.infrastructure.opa.client import OPAClient
 from app.models.retrieval import SearchResult
 from app.services.cache.semantic import SemanticCacheService
 from app.services.cache.service import CacheService
+from app.services.confidence.service import (
+    ConfidenceScoringService,
+    sanitize_confidence_score,
+)
 from app.services.embeddings.service import EmbeddingService
 from app.services.generation.citations import CitationService
 from app.services.generation.hallucination import GroundednessVerificationService
@@ -84,12 +88,12 @@ class QueryNodes:
                 return state
 
             decision = await self._opa.evaluate_retrieval_policy(ctx)
-            
+
             if not decision.allowed:
                 state["error_message"] = f"Access denied: {decision.denied_reason}"
                 span.set_attribute("error", True)
                 span.set_attribute("error_message", state["error_message"])
-            
+
             state["permitted_access_levels"] = decision.permitted_access_levels
             if not decision.allowed:
                 state["refusal_reason"] = decision.denied_reason or "policy_denied"
@@ -122,8 +126,13 @@ class QueryNodes:
                 state["answer"] = cached.get("answer", "")
                 state["citations"] = cached.get("citations", [])
                 state["sources"] = cached.get("sources", [])
-                state["confidence_level"] = cached.get("confidence", "HIGH")
-                state["confidence_score"] = cached.get("confidence_score", 1.0)
+                san_score, san_pct, level_override = sanitize_confidence_score(
+                    cached.get("confidence_score")
+                )
+                state["confidence_level"] = level_override or cached.get("confidence", "HIGH")
+                state["confidence_score"] = san_score
+                state["confidence_percentage"] = san_pct
+                state["quality_metrics"] = cached.get("quality_metrics", {})
                 state["verification_status"] = cached.get("verification_status", "SUPPORTED")
                 state["retrieval_strategy"] = cached.get("retrieval_strategy", "exact_cache")
                 # Classify intent so the response always carries a meaningful intent label,
@@ -161,8 +170,13 @@ class QueryNodes:
                             state["answer"] = sem_cached.get("answer", "")
                             state["citations"] = sem_cached.get("citations", [])
                             state["sources"] = sem_cached.get("sources", [])
-                            state["confidence_level"] = sem_cached.get("confidence", "HIGH")
-                            state["confidence_score"] = sem_cached.get("confidence_score", 1.0)
+                            san_score, san_pct, level_override = sanitize_confidence_score(
+                                sem_cached.get("confidence_score")
+                            )
+                            state["confidence_level"] = level_override or sem_cached.get("confidence", "HIGH")
+                            state["confidence_score"] = san_score
+                            state["confidence_percentage"] = san_pct
+                            state["quality_metrics"] = sem_cached.get("quality_metrics", {})
                             state["verification_status"] = sem_cached.get("verification_status", "SUPPORTED")
                             state["retrieval_strategy"] = sem_cached.get("retrieval_strategy", "semantic_cache")
                             # Classify intent so the response always carries a meaningful intent label,
@@ -200,10 +214,11 @@ class QueryNodes:
                 tenant_context=state["tenant_context"],
                 top_k=state["top_k"],
                 trace_id=state.get("trace_id", ""),
+                document_group_ids=state.get("document_group_ids", []),
             )
 
             result = await self._retrieval_agent.retrieve(
-                qstate, 
+                qstate,
                 permitted_access_levels=state.get("permitted_access_levels")
             )
 
@@ -325,7 +340,7 @@ class QueryNodes:
                 return state
 
             evidence = state.get("reranked_results", [])
-            
+
             if not evidence:
                 span.set_attribute("skipped", True)
                 state["answer"] = "I don't have enough verified information in the knowledge base to answer this question."
@@ -388,14 +403,16 @@ class QueryNodes:
                 state["sources"] = []
                 state["confidence_level"] = "LOW"
                 state["confidence_score"] = 0.0
+                state["confidence_percentage"] = 0
+                state["quality_metrics"] = {
+                    "retrieval_relevance": 0.0,
+                    "evidence_coverage": 0.0,
+                    "groundedness_score": 0.0,
+                    "citation_quality": 0.0,
+                    "answer_confidence": 0.0,
+                }
             elif groundedness.verification_status == "PARTIALLY_SUPPORTED":
                 state["refusal_reason"] = "partially_supported"
-                # Preserve the full LLM answer — do NOT truncate to only
-                # grounded sentences. Cross-manual synthesis answers are
-                # paraphrased across chunks so individual token overlap is low,
-                # but the LLM was given real evidence. Trimming to only the
-                # sentences that matched perfectly produces a broken, unusable
-                # answer (or an empty string that falls back to the refusal).
                 if not state.get("answer"):
                     state["answer"] = "The provided evidence does not contain enough information to answer this question."
                     state["verification_status"] = "UNSUPPORTED"
@@ -403,15 +420,32 @@ class QueryNodes:
                     state["sources"] = []
                     state["confidence_level"] = "LOW"
                     state["confidence_score"] = 0.0
+                    state["confidence_percentage"] = 0
                 else:
                     state["answer"] += (
                         "\n\n*Note: Some portions of this answer are based on partial evidence "
                         "from retrieved documents. Verify specific details with the original manuals.*"
                     )
-                    state["confidence_level"] = "MEDIUM"
-                    state["confidence_score"] = min(
-                        state.get("confidence_score", 0.5), max(groundedness.score, 0.4)
-                    )
+
+            if state.get("verification_status") in ("SUPPORTED", "PARTIALLY_SUPPORTED"):
+                trace = state.get("retrieval_trace") or {}
+                assessment = ConfidenceScoringService().assess_answer(
+                    query=state.get("original_query", state["query"]),
+                    evidence=evidence,
+                    verification_status=state["verification_status"],
+                    groundedness_score=groundedness.score,
+                    coverage_status=state.get("evidence_coverage", "COMPLETE"),
+                    entities_required=trace.get("entities_required"),
+                    entities_found=trace.get("entities_found"),
+                    citation_count=len(citations),
+                    clean_citation_count=sum(1 for c in citations if c.file_name),
+                    answerable=state.get("answerable", True),
+                )
+                state["confidence_level"] = assessment.level
+                state["confidence_score"] = assessment.score
+                state["confidence_percentage"] = assessment.percentage
+                state["quality_metrics"] = assessment.metrics.model_dump()
+
             span.set_attribute("verification_status", groundedness.verification_status)
 
             # Update cache if it's a good response
@@ -422,6 +456,8 @@ class QueryNodes:
                     "sources": [source.model_dump() for source in state.get("sources", [])],
                     "confidence": state["confidence_level"],
                     "confidence_score": state["confidence_score"],
+                    "confidence_percentage": state.get("confidence_percentage"),
+                    "quality_metrics": state.get("quality_metrics", {}),
                     "verification_status": state["verification_status"],
                     "retrieval_strategy": state["retrieval_strategy"]
                 }

@@ -4,7 +4,7 @@ import { AppLayout } from "../components/layout/AppLayout";
 import { ChatWindow } from "../components/chat/ChatWindow";
 import { SourceDrawer } from "../components/chat/SourceDrawer";
 import { useChat } from "../hooks/useChat";
-import { useDocuments } from "../hooks/useDocuments";
+import { useDocumentGroups } from "../hooks/useDocumentGroups";
 import type { Citation } from "../types/chat";
 import { INDUSTRY_OPTIONS } from "../types/document";
 
@@ -15,9 +15,9 @@ interface ConversationSummary {
 
 export default function Chat() {
   const { messages, askQuestion, isLoading, stop, clear } = useChat();
-  const { documents } = useDocuments();
+  const { documentGroups } = useDocumentGroups();
   const [industry, setIndustry] = useState<string>("");
-  const [documentId, setDocumentId] = useState<string>("");
+  const [documentGroupId, setDocumentGroupId] = useState<string>("");
   const [topK, setTopK] = useState(5);
   const [activeCitation, setActiveCitation] = useState<Citation | null>(null);
 
@@ -41,7 +41,7 @@ export default function Chat() {
     }
     askQuestion(query, {
       industry: industry || null,
-      documentId: documentId || null,
+      documentGroupIds: documentGroupId ? [documentGroupId] : [],
       topK,
     });
   };
@@ -107,16 +107,16 @@ export default function Chat() {
               </select>
             </label>
             <label className="flex items-center gap-1.5 text-xs text-ink-soft">
-              Document
+              Document Group
               <select
-                value={documentId}
-                onChange={(e) => setDocumentId(e.target.value)}
-                className="rounded-md border border-line-strong bg-surface-sunk px-2 py-1 text-xs text-ink max-w-[10rem] truncate"
+                value={documentGroupId}
+                onChange={(e) => setDocumentGroupId(e.target.value)}
+                className="rounded-md border border-line-strong bg-surface-sunk px-2 py-1 text-xs text-ink max-w-[12rem] truncate"
               >
                 <option value="">All documents</option>
-                {documents.map((d) => (
-                  <option key={d.document_id} value={d.document_id}>
-                    {d.title || d.file_name || d.document_id}
+                {documentGroups.map((g) => (
+                  <option key={g.group_id} value={g.group_id}>
+                    {g.name} ({g.document_count})
                   </option>
                 ))}
               </select>

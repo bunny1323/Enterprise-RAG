@@ -25,13 +25,15 @@ export function CitationCard({ citation, index, onOpen }: CitationCardProps) {
       </div>
       <div className="flex items-center gap-1.5 text-sm text-ink font-medium">
         <FileText className="h-3.5 w-3.5 text-ink-faint shrink-0" />
-        <span className="truncate">
-          {citation.document_name || citation.document_id}
+        <span className="truncate" title={citation.document_name || citation.document_id}>
+          {citation.manual_title || citation.document_name || citation.document_id}
         </span>
       </div>
       {citation.page_number !== undefined && (
         <p className="text-xs text-ink-soft mt-0.5">
-          Page {citation.page_number}
+          {citation.printed_page_number
+            ? `Manual Page ${citation.printed_page_number} (PDF p.${citation.page_number})`
+            : `PDF Page ${citation.page_number}`}
         </p>
       )}
       {citation.snippet && (

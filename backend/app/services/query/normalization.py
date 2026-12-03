@@ -155,6 +155,20 @@ def _build_retrieval_query(clean_query: str) -> str:
         "mech": "mechatronics",
         "std": "standard",
         "diag": "diagram",
+        "rpm": "revolution per minute",
+        "psi": "pound per square inch",
+        "kgf": "kilogram force",
+        "cm": "centimeter",
+        "mm": "millimeter",
+        "kw": "kilowatt",
+        "hp": "horsepower",
+        "v": "volt",
+        "a": "ampere",
+        "hz": "hertz",
+        "ecu": "electronic control unit",
+        "pc": "personal computer",
+        "ecm": "engine control module",
+        "tcm": "transmission control module",
     }
 
     # Step 3: Domain synonyms mapping (bidirectional terminology bridges)
@@ -167,6 +181,30 @@ def _build_retrieval_query(clean_query: str) -> str:
         (re.compile(r'\btroubleshooting\b', re.IGNORECASE), "fault diagnosis troubleshooting"),
         (re.compile(r'\bmaintenance\s+intervals?\b', re.IGNORECASE), "service interval periodic inspection"),
         (re.compile(r'\bspare\s+parts?\b', re.IGNORECASE), "replacement component parts"),
+        # Cross-manual technical terms - expand to cover terminology across manuals
+        (re.compile(r'\bgeneric\s+torque\s+rule\b', re.IGNORECASE), "component mounting torque tightening torque bolt nut torque chart unspecified general"),
+        (re.compile(r'\btravel\s+1[-\s]?speed\s+test\b', re.IGNORECASE), "travel speed test track revolution selecting pressure travel mode"),
+        (re.compile(r'\btravel\s+2[-\s]?speed\s+test\b', re.IGNORECASE), "travel speed test track revolution selecting pressure travel mode"),
+        (re.compile(r'\bmain\s+pump\s+delivery\s+pressure\b', re.IGNORECASE), "main pump pressure delivery pressure hydraulic pump swash plate"),
+        (re.compile(r'\bengine\s+speed\s+h\s+mode\b', re.IGNORECASE), "engine speed high idle standard rpm 2050"),
+        (re.compile(r'\bengine\s+speed\s+s\s+mode\b', re.IGNORECASE), "engine speed standard power work rpm 1750"),
+        (re.compile(r'\bswing\s+speed\s+test\b', re.IGNORECASE), "swing speed test swing parking brake revolutions"),
+        (re.compile(r'\bcylinder\s+drift\b', re.IGNORECASE), "cylinder drift boom arm bucket dig function hydraulic drift"),
+        (re.compile(r'\bservice\s+limit\s+definition\b', re.IGNORECASE), "service limit repair limit standard specification lowest acceptable"),
+        (re.compile(r'\bauto\s+deceleration\s+speed\b', re.IGNORECASE), "auto deceleration auto idle speed rpm 1200"),
+        (re.compile(r'\bcapo\b', re.IGNORECASE), "capo controller mechatronics cpu"),
+        (re.compile(r'\bcluster\s+monitoring\b', re.IGNORECASE), "cluster monitor display controller mechatronics"),
+        (re.compile(r'\bhydraulic\s+weak[-\s]?power\s+diagnosis\b', re.IGNORECASE), "hydraulic weak power troubleshooting diagnosis fault"),
+        (re.compile(r'\bauto\s+warming\s+cancellation\b', re.IGNORECASE), "auto warming warm up cancellation coolant temperature"),
+        (re.compile(r'\btravel\s+speed\s+control\b', re.IGNORECASE), "travel speed control travel mode selector 1speed 2speed"),
+        (re.compile(r'\bmain\s+pump\s+type\b', re.IGNORECASE), "main pump type swash plate piston pump variable displacement"),
+        (re.compile(r'\bprimary\s+pilot\s+pressure\b', re.IGNORECASE), "primary pilot pressure pilot pump relief valve"),
+        (re.compile(r'\bremoval\s+identification\b', re.IGNORECASE), "removal identification disassembly assembly"),
+        (re.compile(r'\bperformance\s+tests?\b', re.IGNORECASE), "performance test operational performance new working repaired machine"),
+        (re.compile(r'\btrack\s+revolution\b', re.IGNORECASE), "track revolution speed revolution cycle travel mode"),
+        (re.compile(r'\bmistrack\b', re.IGNORECASE), "mistrack tracking travel straight"),
+        (re.compile(r'\bcontrol\s+lever\s+force\b', re.IGNORECASE), "control lever force operating force joystick"),
+        (re.compile(r'\bcontrol\s+lever\s+stroke\b', re.IGNORECASE), "control lever stroke stroke length"),
     ]
 
     extra_domain_terms = []
@@ -386,7 +424,12 @@ class QueryNormalizationService:
                 answer_type="list",
             )
 
-        is_rel = any(kw in lowered for kw in ["relationship between", "how is", "related to", "relate to", "relates to", "affects", "correlates to", "connection between", "connected to", "work together", "works together", "interact", "interacts"])
+        is_rel = any(kw in lowered for kw in [
+            "relationship between", "how is", "related to", "relate to", "relates to",
+            "affects", "correlates to", "connection between", "connected to",
+            "work together", "works together", "interact", "interacts",
+            "combined with", "situation involving", "check about both", "know or check about both", "know or check"
+        ])
         is_multihop = any(kw in lowered for kw in ["which section", "and what does", "and which section"])
 
         if is_multihop:

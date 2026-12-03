@@ -192,6 +192,9 @@ class RRFRerankerService:
                         "score": max(requirement_scores.values()),
                         "metadata": {
                             **result.metadata,
+                            "_score_type": "cross_encoder_logit",
+                            "_raw_rerank_score": max(requirement_scores.values()),
+                            "_rrf_score": float(result.score),
                             "_rerank_requirement_scores": requirement_scores,
                         },
                     }

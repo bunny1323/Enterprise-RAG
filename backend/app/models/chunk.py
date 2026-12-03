@@ -60,6 +60,9 @@ class Chunk(BaseModel):
         default="",
         description="Dot-separated path e.g. 'doc.section.subsection.chunk'",
     )
+    document_group_id: str | None = Field(
+        default=None, description="Document group UUID for group-based retrieval"
+    )
     metadata: dict = Field(
         default_factory=dict,
         description="Arbitrary enrichment metadata from parser and domain config",

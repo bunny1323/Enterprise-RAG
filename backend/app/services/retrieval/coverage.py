@@ -298,14 +298,33 @@ class EvidenceCoverageService:
         # 6. RELATIONSHIP & Multi-System Interaction Coverage
         if norm.intent == "RELATIONSHIP":
             lowered_q = norm.clean_query.lower()
-            match = re.search(
-                r"(?:between|how is|how does|how the)\s+(.+?)\s+(?:and|related to|influence|influences|interact|interacts|affect|affects)\s+(.+)",
+            
+            # Handle cross-manual question templates first
+            # Template 1: "situation involving X and Y. What does..."
+            # Template 2: "information about X be combined with the guidance on Y when..."
+            cross_manual_match = re.search(
+                r"situation\s+involving\s+(.+?)\s+and\s+(.+?)\.\s*(?:what\s+does|how\s+should)",
                 lowered_q,
             )
-            ent_a, ent_b = "", ""
-            if match:
-                ent_a = match.group(1).strip().replace("section ", "")
-                ent_b = match.group(2).strip().replace("section ", "")
+            if not cross_manual_match:
+                cross_manual_match = re.search(
+                    r"information\s+about\s+(.+?)\s+be\s+combined\s+with\s+(?:the\s+)?guidance\s+on\s+(.+?)\s+when",
+                    lowered_q,
+                )
+            
+            if cross_manual_match:
+                ent_a = cross_manual_match.group(1).strip()
+                ent_b = cross_manual_match.group(2).strip()
+            else:
+                # Original pattern for other relationship queries
+                match = re.search(
+                    r"(?:between|how is|how does|how the)\s+(.+?)\s+(?:and|related to|influence|influences|interact|interacts|affect|affects)\s+(.+)",
+                    lowered_q,
+                )
+                ent_a, ent_b = "", ""
+                if match:
+                    ent_a = match.group(1).strip().replace("section ", "")
+                    ent_b = match.group(2).strip().replace("section ", "")
 
             found_a = _check_entity_presence(ent_a) if ent_a else True
             found_b = _check_entity_presence(ent_b) if ent_b else True

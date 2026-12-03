@@ -56,8 +56,15 @@ export function ChatMessage({ message, onOpenCitation }: ChatMessageProps) {
             {!message.isStreaming && (
               <>
                 <div className="flex flex-wrap items-center gap-2">
-                  <GroundingBadge hallucinationStatus={message.hallucinationStatus} />
-                  <ConfidenceBadge score={message.confidence} />
+                  <GroundingBadge
+                    hallucinationStatus={message.hallucinationStatus}
+                    verificationStatus={message.verificationStatus}
+                  />
+                  <ConfidenceBadge
+                    score={message.confidence}
+                    label={message.confidenceLabel}
+                    percentage={message.confidencePercentage}
+                  />
                   {message.latencyMs !== undefined && (
                     <span className="text-xs font-mono text-ink-faint">
                       {message.latencyMs}ms

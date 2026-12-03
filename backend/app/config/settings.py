@@ -171,6 +171,8 @@ class Settings(BaseSettings):
     llm_timeout: float = Field(default=30.0, gt=0, validation_alias=AliasChoices("LLM_TIMEOUT", "LLM_TIMEOUT_SECONDS"))
     llm_temperature: float = Field(default=0.2, ge=0, le=2)
     llm_max_tokens: int = Field(default=1536, gt=0)
+    rag_max_context_chars: int = Field(default=6000, validation_alias=AliasChoices("RAG_MAX_CONTEXT_CHARS"))
+    rag_max_context_tokens: int = Field(default=1500, validation_alias=AliasChoices("RAG_MAX_CONTEXT_TOKENS"))
 
     # Local storage
     raw_storage_path: str = Field(default="./data/raw")

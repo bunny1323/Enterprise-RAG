@@ -32,6 +32,20 @@ export interface DocumentRecord {
   indexed_images?: number;
 }
 
+export interface DocumentGroup {
+  group_id: string;
+  name: string;
+  description?: string | null;
+  industry?: string | null;
+  document_count: number;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
+export interface DocumentGroupDetail extends DocumentGroup {
+  documents: DocumentRecord[];
+}
+
 export const INDUSTRY_OPTIONS = [
   "manufacturing",
   "healthcare",

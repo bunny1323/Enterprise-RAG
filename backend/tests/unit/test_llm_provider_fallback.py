@@ -151,7 +151,9 @@ async def test_groq_rate_limit_is_bounded_and_raises(dummy_evidence):
     with pytest.raises(LLMProviderError):
         await provider.generate("What is documented?", dummy_evidence)
 
-    assert provider._http.post.await_count == 2
+    # MAX_RATE_LIMIT_RETRIES = 3, so total calls = 1 initial + 3 retries = 4
+    expected_calls = 1 + GroqLLMProvider.MAX_RATE_LIMIT_RETRIES
+    assert provider._http.post.await_count == expected_calls
     await provider.close()
 
 

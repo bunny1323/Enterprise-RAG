@@ -46,17 +46,23 @@ def format_evidence_context(
         return ""
 
     if max_total_chars is None:
-        import os
         try:
-            max_total_chars = int(os.environ.get("RAG_MAX_CONTEXT_CHARS", "14000"))
-        except (ValueError, TypeError):
-            max_total_chars = 14000
+            from app.config.settings import get_settings
+            max_total_chars = get_settings().rag_max_context_chars
+        except Exception:
+            try:
+                max_total_chars = int(os.environ.get("RAG_MAX_CONTEXT_CHARS", "6000"))
+            except (ValueError, TypeError):
+                max_total_chars = 6000
     if max_total_tokens is None:
-        import os
         try:
-            max_total_tokens = int(os.environ.get("RAG_MAX_CONTEXT_TOKENS", "3500"))
-        except (ValueError, TypeError):
-            max_total_tokens = 3500
+            from app.config.settings import get_settings
+            max_total_tokens = get_settings().rag_max_context_tokens
+        except Exception:
+            try:
+                max_total_tokens = int(os.environ.get("RAG_MAX_CONTEXT_TOKENS", "1500"))
+            except (ValueError, TypeError):
+                max_total_tokens = 1500
     max_total_tokens = max(1, max_total_tokens)
 
     # 1. Deduplicate by stable identity or exact content within the same source.
@@ -588,8 +594,8 @@ class OpenAICompatibleProvider(LLMProvider):
         "safety",
         "classifier",
     ]
-    MAX_RATE_LIMIT_RETRIES = 3
-    MAX_RATE_LIMIT_DELAY_SECONDS = 15.0
+    MAX_RATE_LIMIT_RETRIES = 5
+    MAX_RATE_LIMIT_DELAY_SECONDS = 60.0
 
     async def get_available_models(self) -> list[str]:
         """Fetch list of valid chat model IDs available on this API key."""
@@ -697,12 +703,20 @@ class OpenAICompatibleProvider(LLMProvider):
                     ):
                         break
 
+                    delay = None
                     retry_after = response.headers.get("Retry-After")
-                    try:
-                        delay = float(retry_after) if retry_after else 1.0
-                    except ValueError:
-                        delay = 1.0
-                    delay = min(max(delay, 0.0), self.MAX_RATE_LIMIT_DELAY_SECONDS)
+                    if retry_after:
+                        try:
+                            delay = float(retry_after)
+                        except ValueError:
+                            pass
+                    if delay is None:
+                        match = re.search(r"try again in (\d+(?:\.\d+)?)s", response.text, re.IGNORECASE)
+                        if match:
+                            delay = float(match.group(1)) + 1.5
+                        else:
+                            delay = 15.0 * (rate_limit_attempt + 1)
+                    delay = min(max(delay, 1.0), self.MAX_RATE_LIMIT_DELAY_SECONDS)
                     logger.warning(
                         "llm.groq.rate_limited",
                         provider=self._provider_name,
